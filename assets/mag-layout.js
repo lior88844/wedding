@@ -1,7 +1,7 @@
 // Lays photos out on magazine pages without cropping them.
 // A page holds 1-4 photos in rows or in columns; every photo keeps its own shape.
 (function (root) {
-  let GAP = 22, CAP = 26;            // space between photos; caption line under each photo (set by config)
+  const GAP = 22, CAP = 26;          // space between photos; caption line under each photo
 
   // Every way to split [0..n) into up to `max` runs, in order.
   function splits(n, max) {
@@ -67,28 +67,22 @@
     return best;
   }
 
-  // Split a chapter's photos into pages, in order, so pages are well filled and hold about three photos
-  // each. With `even`, prefer an even number of pages, so they pair up as facing pages.
-  function paginate(as, W, H, even) {
+  // Split a chapter's photos into pages, in order, so pages are well filled
+  // and hold about three photos each.
+  function paginate(as, W, H) {
     const n = as.length, PAGE = 0.62, MAX = 4;
-    const cost = Array.from({ length: n + 1 }, () => [Infinity, Infinity]);
-    const from = Array.from({ length: n + 1 }, () => [null, null]);
-    cost[0][0] = 0;
+    const cost = Array(n + 1).fill(Infinity), from = [], lay = [];
+    cost[0] = 0;
     for (let j = 1; j <= n; j++) {
       for (let k = 1; k <= Math.min(MAX, j); k++) {
         const L = bestLayout(as.slice(j - k, j), W, H);
         if (!L) continue;
-        const c = PAGE + (1 - L.score) * k * 0.55 + (k === 4 ? 0.12 : 0);
-        for (const p of [0, 1]) {
-          const t = cost[j - k][p] + c;
-          if (t < cost[j][1 - p]) { cost[j][1 - p] = t; from[j][1 - p] = { i: j - k, p, L }; }
-        }
+        const c = cost[j - k] + PAGE + (1 - L.score) * k * 0.55 + (k === 4 ? 0.12 : 0);
+        if (c < cost[j]) { cost[j] = c; from[j] = j - k; lay[j] = L; }
       }
     }
-    let p = cost[n][0] <= cost[n][1] ? 0 : 1;
-    if (even && cost[n][0] < Infinity) p = 0;
     const pages = [];
-    for (let j = n; j > 0;) { const f = from[j][p]; pages.unshift({ start: f.i, layout: f.L }); j = f.i; p = f.p; }
+    for (let j = n; j > 0; j = from[j]) pages.unshift({ start: from[j], layout: lay[j] });
     return pages;
   }
 
@@ -104,7 +98,6 @@
     return rows;
   }
 
-  const config = (gap, cap) => { GAP = gap; CAP = cap; };
-  const api = { bestLayout, paginate, phoneRows, config };
+  const api = { bestLayout, paginate, phoneRows, GAP, CAP };
   if (typeof module !== 'undefined') module.exports = api; else root.MagLayout = api;
 })(this);
