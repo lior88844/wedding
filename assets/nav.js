@@ -15,6 +15,7 @@
   window.IDEAS = IDEAS;
 
   window.fmtTime = t => {
+    if (t == null) return '';
     const d = new Date(t);
     return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   };

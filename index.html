@@ -118,6 +118,14 @@
   .pics .pcol { display: flex; flex-direction: column; gap: 22px; }
   .pics figure { flex: none; min-width: 0; }
   .pics .ph { width: 100%; }
+  .clipbox { position: relative; }
+  .clipbox .ph { cursor: pointer; background: #f3efe9; }
+  .clipbox .snd { position: absolute; left: 12px; bottom: 12px; font: 500 10px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase;
+    color: #fff; background: rgba(20,16,12,.55); border: 0; border-radius: 99px; padding: 8px 12px 8px 10px; cursor: pointer;
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: background .2s; }
+  .clipbox .snd:hover { background: rgba(20,16,12,.75); }
+  .clipbox .snd::before { content: '♪'; margin-right: 6px; letter-spacing: 0; }
+  .editing .clipbox .snd { display: none; }
   .pics .cap { height: 26px; margin: 0; padding-top: 9px; box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* back page: the last photo of the day, whole, and a sign-off */
@@ -188,7 +196,7 @@
   .editing [data-edit]:empty::before { content: 'Empty: click to write'; opacity: .45; font-style: italic; }
   .editing .ph[data-k] { cursor: pointer; }
   .editing .cover .ph, .editing .centerfold .ph { cursor: default; }
-  img.picked { outline: 3px solid var(--gold); outline-offset: -3px; }
+  .picked { outline: 3px solid var(--gold); outline-offset: -3px; }
   [data-edit].edited { white-space: pre-line; }
   .editing .pics .cap { overflow: visible; }
   [hidden] { display: none !important; }
@@ -254,6 +262,8 @@
     .pics { display: block; }
     .pics .prow { gap: 10px; }
     .pics .prow + .prow { margin-top: 16px; }
+    .pics .prow { max-width: 100%; }
+    .pics .cap { white-space: normal; height: auto; line-height: 1.5; }
     .back figure .ph { max-height: none; }
     .film .l { text-align: left; }
     .film .l .rule, .film .l .deck { margin-left: 0; }
@@ -421,7 +431,7 @@
   <div class="folio"><span>Lior &amp; Matan — The wedding issue</span><span class="pg"></span></div>
 </section>
 
-<template class="pics-src" data-run="Chapter seven — At the diner" data-keys="A7305887 0E5A6554 0E5A6556 0E5A6561 0E5A6565"></template>
+<template class="pics-src" data-run="Chapter seven — At the diner" data-keys="A7305887 0E5A6554 0E5A6556 0E5A6561 0E5A6565 WA01 WA03 WA04 WAV01 WA02 WA05 WA06 WA07 WA08"></template>
 
 <section class="spread back">
   <figure><img class="ph" data-k="0E5A6573" alt=""><div class="cap" data-cap="0E5A6573"></div></figure>
@@ -459,7 +469,7 @@
   const byKey = Object.fromEntries(MAG_PHOTOS.map(p => [p.key, p]));
   const ORIGINAL_CAPTION = Object.fromEntries(MAG_PHOTOS.map(p => [p.key, p.caption]));
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const capHTML = p => `<b>${fmtTime(p.t)}</b><span class="ct" data-ck="${p.key}">${esc(p.caption)}</span>`;
+  const capHTML = p => `${p.t ? `<b>${fmtTime(p.t)}</b>` : ''}<span class="ct" data-ck="${p.key}">${esc(p.caption)}</span>`;
   const phone = () => matchMedia('(max-width: 820px)').matches;
 
   // Lior's changes, saved by serve.py to assets/mag-edits.json:
@@ -503,7 +513,10 @@
   function fig(p, w, h) {
     const size = w ? `style="width:${w.toFixed(1)}px"` : `style="flex:${(100 * p.w / p.h).toFixed(2)} 1 0"`;
     const ih = h ? `style="height:${h.toFixed(1)}px"` : `style="aspect-ratio:${p.w} / ${p.h}"`;
-    return `<figure ${size}><img class="ph" data-k="${p.key}" loading="lazy" alt="" ${ih}><div class="cap">${capHTML(p)}</div></figure>`;
+    const media = p.video
+      ? `<div class="clipbox"><video class="ph" data-k="${p.key}" src="${p.video}" poster="${p.src}" muted loop playsinline preload="none" ${ih}></video><button type="button" class="snd">Sound on</button></div>`
+      : `<img class="ph" data-k="${p.key}" loading="lazy" alt="" ${ih}>`;
+    return `<figure ${size}>${media}<div class="cap">${capHTML(p)}</div></figure>`;
   }
   function buildPics(pools) {
     document.querySelectorAll('.spread.gen').forEach(s => s.remove());
@@ -542,6 +555,7 @@
       const i = list.push(p) - 1;
       im.onclick = () => editing ? pick(im) : openLightbox(list, i);
     });
+    document.querySelectorAll('video[data-k]').forEach(wireClip);
     document.querySelectorAll('[data-cap]').forEach(el => el.innerHTML = capHTML(byKey[el.dataset.cap]));
     document.querySelectorAll('[data-time]:not(.edited)').forEach(el => el.textContent = fmtTime(byKey[el.dataset.time].t));
     const spreads = [...document.querySelectorAll('.spread')];
@@ -550,6 +564,26 @@
     document.querySelectorAll('.toc a').forEach(a => a.querySelector('.n').textContent = pageOf(document.querySelector(a.getAttribute('href'))));
     setEditable(editing);
     updateTray();
+  }
+
+  // Clips (the diner toast): play muted and looping while on screen; the button or a click turns the sound on.
+  const stillMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clipSeen = new IntersectionObserver(es => es.forEach(e => {
+    const v = e.target;
+    if (e.isIntersecting && (!stillMotion || !v.muted)) v.play().catch(() => {});
+    else if (!e.isIntersecting) v.pause();
+  }), { threshold: 0.5 });
+  function wireClip(v) {
+    const btn = v.parentElement.querySelector('.snd');
+    v.setAttribute('aria-label', byKey[v.dataset.k].caption);
+    const sound = on => {
+      v.muted = !on;
+      if (on) { v.currentTime = 0; v.play().catch(() => {}); }
+      btn.textContent = on ? 'Sound off' : 'Sound on';
+    };
+    btn.onclick = () => sound(v.muted);
+    v.onclick = () => editing ? pick(v) : sound(v.muted);
+    clipSeen.observe(v);
   }
 
   function applyText() {
@@ -706,7 +740,7 @@
   function pick(im) {
     if (im && im.closest('.cover, .centerfold')) im = null;  // the cover and the first kiss always stay
     picked = im;
-    document.querySelectorAll('img.picked').forEach(x => x.classList.remove('picked'));
+    document.querySelectorAll('.picked').forEach(x => x.classList.remove('picked'));
     if (!im) { hideBtn.hidden = true; return; }
     im.classList.add('picked');
     hideBtn.hidden = false;
@@ -722,7 +756,7 @@
   }
   document.addEventListener('mouseover', e => {
     if (!editing || phone()) return;
-    const im = e.target.closest('img[data-k]');
+    const im = e.target.closest('img[data-k], video[data-k]');
     if (im && !im.closest('.cover, .centerfold') && im !== picked) pick(im);
   });
   addEventListener('scroll', () => requestAnimationFrame(placeHideBtn), { passive: true });
@@ -738,7 +772,7 @@
     $('.tray-btn b').textContent = edits.removed.length;
     $('.tray-empty').hidden = edits.removed.length > 0;
     $('.tray-list').innerHTML = edits.removed.map(k => byKey[k]).filter(Boolean).map(p =>
-      `<figure><img src="${p.src}" alt="" loading="lazy"><figcaption>${fmtTime(p.t)} · ${esc(p.caption)}</figcaption><button type="button" data-back="${p.key}">Put back</button></figure>`).join('');
+      `<figure><img src="${p.src}" alt="" loading="lazy"><figcaption>${p.t ? fmtTime(p.t) + ' · ' : ''}${esc(p.caption)}</figcaption><button type="button" data-back="${p.key}">Put back</button></figure>`).join('');
   }
   tray.addEventListener('click', e => {
     const k = e.target.dataset?.back;

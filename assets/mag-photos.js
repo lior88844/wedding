@@ -1,5 +1,6 @@
 // Magazine photos: every photo Lior rated 5 stars in Lightroom, in her edited versions
 // (renders from Lightroom's preview cache), minus near-identical burst frames.
+// Also phone photos and a short clip from the diner that Lior added (WA…, WAV…; no time, as WhatsApp keeps none).
 // Times are corrected to the real time of day: Sony camera ~54 min fast, Canon 6h14m fast.
 window.MAG_PHOTOS = [
 {
@@ -681,5 +682,78 @@ window.MAG_PHOTOS = [
 "h": 1708,
 "t": 1796751334000,
 "caption": "Reading the menu"
+},
+{
+"key": "WA01",
+"src": "photos/mag/WA01.jpg",
+"w": 1600,
+"h": 900,
+"t": null,
+"caption": "Rings, bouquet and the menu"
+},
+{
+"key": "WA02",
+"src": "photos/mag/WA02.jpg",
+"w": 1600,
+"h": 900,
+"t": null,
+"caption": "The rings on the menu"
+},
+{
+"key": "WA03",
+"src": "photos/mag/WA03.jpg",
+"w": 900,
+"h": 1600,
+"t": null,
+"caption": "A kiss and a tasting flight"
+},
+{
+"key": "WA04",
+"src": "photos/mag/WA04.jpg",
+"w": 900,
+"h": 1600,
+"t": null,
+"caption": "Mango, dragon fruit, passion fruit, blueberry"
+},
+{
+"key": "WAV01",
+"src": "photos/mag/WAV01.jpg",
+"w": 1024,
+"h": 576,
+"t": null,
+"caption": "A toast with friends",
+"video": "video/diner-toast.mp4"
+},
+{
+"key": "WA05",
+"src": "photos/mag/WA05.jpg",
+"w": 900,
+"h": 1600,
+"t": null,
+"caption": "Brunch for the table"
+},
+{
+"key": "WA06",
+"src": "photos/mag/WA06.jpg",
+"w": 900,
+"h": 1600,
+"t": null,
+"caption": "Banana pancakes and whipped cream"
+},
+{
+"key": "WA07",
+"src": "photos/mag/WA07.jpg",
+"w": 1600,
+"h": 900,
+"t": null,
+"caption": "Burger and pancakes"
+},
+{
+"key": "WA08",
+"src": "photos/mag/WA08.jpg",
+"w": 1600,
+"h": 900,
+"t": null,
+"caption": "A kiss after brunch"
 }
 ];
