@@ -1,0 +1,91 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Jost:wght@300;400;500&family=Caveat:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root {
+  --paper: #faf8f5;
+  --white: #ffffff;
+  --ink: #2a2622;
+  --muted: #8b8279;
+  --hair: #e7e1d8;
+  --gold: #b8924a;
+  --serif: 'Cormorant Garamond', 'Times New Roman', serif;
+  --sans: 'Jost', 'Helvetica Neue', Arial, sans-serif;
+  --hand: 'Caveat', 'Bradley Hand', cursive;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+}
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+
+.eyebrow {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: .32em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.names {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-style: italic;
+  letter-spacing: -.01em;
+  line-height: .95;
+}
+.amp { font-style: italic; color: var(--gold); }
+
+/* ---------- idea switcher (nav.js) ---------- */
+.idea-nav {
+  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+  z-index: 9000;
+  display: flex; align-items: center; gap: 2px;
+  padding: 5px;
+  background: rgba(255,255,255,.92);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  box-shadow: 0 6px 24px -10px rgba(40,30,20,.35);
+  font: 400 12px/1 var(--sans);
+  letter-spacing: .04em;
+  color: var(--ink);
+}
+.idea-nav a {
+  text-decoration: none; padding: 8px 12px; border-radius: 999px; white-space: nowrap;
+  transition: background .2s;
+}
+.idea-nav a:hover { background: #f1ede6; }
+.idea-nav .now { padding: 0 10px; color: var(--muted); white-space: nowrap; }
+.idea-nav .now b { color: var(--ink); font-weight: 500; }
+
+/* ---------- lightbox (lightbox.js) ---------- */
+.lb {
+  position: fixed; inset: 0; z-index: 9500;
+  background: rgba(250,248,245,.97);
+  display: grid; grid-template-rows: 1fr auto; place-items: center;
+  padding: 40px 80px 28px;
+  opacity: 0; pointer-events: none; transition: opacity .3s ease;
+}
+.lb.open { opacity: 1; pointer-events: auto; }
+.lb img {
+  max-width: 100%; max-height: calc(100vh - 140px);
+  box-shadow: 0 30px 60px -30px rgba(40,30,20,.45);
+  transition: opacity .25s ease;
+}
+.lb figcaption { margin-top: 16px; font-family: var(--serif); font-style: italic; font-size: 20px; color: var(--ink); }
+.lb figcaption span { font-family: var(--sans); font-style: normal; font-size: 11px; letter-spacing: .25em; color: var(--muted); margin-left: 12px; }
+.lb button {
+  position: absolute; background: none; border: 0; cursor: pointer; color: var(--ink);
+  font: 300 34px/1 var(--serif); padding: 16px; opacity: .55; transition: opacity .2s;
+}
+.lb button:hover { opacity: 1; }
+.lb .prev { left: 14px; top: 50%; transform: translateY(-50%); }
+.lb .next { right: 14px; top: 50%; transform: translateY(-50%); }
+.lb .close { right: 14px; top: 8px; font-size: 30px; }

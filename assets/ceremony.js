@@ -1,0 +1,68 @@
+// The ceremony film (WhatsApp video, 12.19.40) and its subtitles.
+// Transcribed from the audio with whisper.cpp (several passes, compared line by line).
+// s/e = seconds into the video. en = English, he = Hebrew. check: true = Lior should confirm the words
+// (her vows were too quiet to make out every word). Lior's own changes are saved in mag-edits.json (subs).
+window.CEREMONY = {
+  src: 'video/ceremony.mp4',
+  poster: 'video/ceremony-poster.jpg',
+  w: 480, h: 854,
+  cues: [
+    { id: 'c01', s: 28.6, e: 32.0, en: "So we'll just need your rings.", he: 'אז נצטרך רק את הטבעות שלכם.' },
+    { id: 'c02', s: 40.2, e: 42.3, en: "I'm going to go over a couple of things with you.", he: 'אני אעבור איתכם על כמה דברים.' },
+    { id: 'c03', s: 44.6, e: 46.8, en: 'Are you sharing any personal vows today?', he: 'אתם אומרים היום נדרים אישיים?' },
+    { id: 'c04', s: 73.9, e: 77.7, en: "We're going to come a little closer. Tell me how to properly say your names.", he: 'בואו נתקרב קצת. תגידו לי איך מבטאים נכון את השמות שלכם.' },
+    { id: 'c05', s: 77.8, e: 78.8, en: 'Lior.', he: 'ליאור.' },
+    { id: 'c06', s: 80.8, e: 81.6, en: 'Lior.', he: 'ליאור.' },
+    { id: 'c07', s: 81.7, e: 82.7, en: 'Matan.', he: 'מתן.' },
+    { id: 'c08', s: 82.8, e: 84.3, en: 'Okay. Perfect.', he: 'אוקיי. מושלם.' },
+    { id: 'c09', s: 85.3, e: 87.6, en: 'So if you hold your flowers in your right hand,', he: 'אז אם תחזיקי את הפרחים ביד ימין,' },
+    { id: 'c10', s: 92.8, e: 94.2, en: 'You look amazing.', he: 'אתם נראים מדהים.' },
+    { id: 'c11', s: 102.7, e: 104.4, en: 'All right. Ready to get married?', he: 'טוב. מוכנים להתחתן?' },
+    { id: 'c12', s: 104.4, e: 105.4, en: 'Yes.', he: 'כן.' },
+
+    { id: 'c13', s: 107.6, e: 114.0, en: 'We are gathered here at this hour to join Lior and Matan in marriage.', he: 'התכנסנו כאן בשעה זו כדי לאחד את ליאור ומתן בנישואין.' },
+    { id: 'c14', s: 116.0, e: 121.5, en: 'Today is the day you have chosen to formally and legally declare your commitment to each other.', he: 'היום הוא היום שבחרתם להצהיר באופן רשמי וחוקי על המחויבות שלכם זה לזו.' },
+    { id: 'c15', s: 122.6, e: 126.4, en: 'The wedding commitment is among the most serious of all decisions,', he: 'מחויבות הנישואין היא מן ההחלטות הרציניות ביותר,' },
+    { id: 'c16', s: 126.4, e: 131.7, en: 'and you are willingly entering into an intimate act of trust and love.', he: 'ואתם נכנסים אליה מרצונכם, במעשה אינטימי של אמון ואהבה.' },
+    { id: 'c17', s: 132.8, e: 136.0, en: 'You are about to legally bind yourselves together', he: 'אתם עומדים לקשור את עצמכם זה לזו על פי חוק,' },
+    { id: 'c18', s: 136.0, e: 140.6, en: 'to a future that we all hope will be filled with much joy and happiness.', he: 'לעתיד שכולנו מקווים שיהיה מלא שמחה ואושר.' },
+    { id: 'c19', s: 141.6, e: 145.6, en: 'This day you are declaring to your family, friends and society', he: 'ביום הזה אתם מצהירים בפני המשפחה, החברים והחברה' },
+    { id: 'c20', s: 145.6, e: 151.6, en: 'your determination to have a life of mutual sharing.', he: 'על נחישותכם לחיות חיים של שיתוף הדדי.' },
+    { id: 'c21', s: 152.6, e: 155.4, en: 'As equal partners, you will share the privileges,', he: 'כשותפים שווים, תחלקו ביניכם את הזכויות,' },
+    { id: 'c22', s: 155.7, e: 160.2, en: 'sacrifices and responsibilities that come with this union.', he: 'את הוויתורים ואת האחריות שבאים עם האיחוד הזה.' },
+    { id: 'c23', s: 161.4, e: 164.7, en: 'As your relationship continues to grow,', he: 'ככל שהקשר שלכם ימשיך לצמוח,' },
+    { id: 'c24', s: 164.7, e: 169.2, en: 'you will face the challenge of being true to each other', he: 'תעמדו בפני האתגר להיות נאמנים זה לזו' },
+    { id: 'c25', s: 169.2, e: 171.8, en: 'while remaining true to your individual selves.', he: 'ובו בזמן להישאר נאמנים לעצמכם.' },
+    { id: 'c26', s: 172.6, e: 175.6, en: 'You must continue to like each other as friends,', he: 'עליכם להמשיך לחבב זה את זו כחברים,' },
+    { id: 'c27', s: 175.6, e: 179.8, en: 'as well as to love each other as an intimate couple and as a family.', he: 'וגם לאהוב זה את זו כבני זוג וכמשפחה.' },
+    { id: 'c28', s: 181.0, e: 183.8, en: 'Today you accept each other for the persons that you are,', he: 'היום אתם מקבלים זה את זו כפי שאתם,' },
+    { id: 'c29', s: 183.8, e: 188.0, en: 'and over time you will have the opportunity to strive', he: 'ועם הזמן תהיה לכם ההזדמנות לשאוף' },
+    { id: 'c30', s: 188.0, e: 192.0, en: "to become more worthy of that acceptance and of each other's love.", he: 'להיות ראויים יותר לקבלה הזאת ולאהבה של זה לזו.' },
+    { id: 'c31', s: 193.2, e: 197.3, en: 'May you live your lives together and take each other for good times and bad,', he: 'שתחיו את חייכם יחד ותקבלו זה את זו בזמנים טובים ורעים,' },
+    { id: 'c32', s: 197.3, e: 200.9, en: 'for richer or poorer, in sickness and health,', he: 'בעושר ובעוני, בחולי ובבריאות,' },
+    { id: 'c33', s: 200.9, e: 204.8, en: 'from this day forward and forevermore.', he: 'מהיום והלאה ולעולמים.' },
+
+    { id: 'c34', s: 205.6, e: 209.3, en: 'Lior, do you take Matan to be your lawfully wedded husband?', he: 'ליאור, האם את לוקחת את מתן להיות בעלך כדין?' },
+    { id: 'c35', s: 209.8, e: 217.6, en: 'Repeat after me, please: I, Lior, take you, Matan, to be my husband,', he: 'חזרי אחריי, בבקשה: אני, ליאור, לוקחת אותך, מתן, להיות בעלי,' },
+    { id: 'c36', s: 218.4, e: 222.6, en: 'and I pledge to you my friendship,', he: 'ומבטיחה לך את חברותי,' },
+    { id: 'c37', s: 222.8, e: 228.6, en: 'support, understanding and love.', he: 'תמיכתי, הבנתי ואהבתי.' },
+    { id: 'c38', s: 229.2, e: 232.4, en: "Lior, do you have Matan's ring?", he: 'ליאור, הטבעת של מתן אצלך?' },
+    { id: 'c39', s: 234.3, e: 238.4, en: "So you can place the ring on Matan's finger, and repeat after me:", he: 'עכשיו שימי את הטבעת על האצבע של מתן, וחזרי אחריי:' },
+    { id: 'c40', s: 238.6, e: 244.2, en: 'I give you this ring as a symbol of my pledge.', he: 'אני נותנת לך את הטבעת הזאת כסמל להבטחתי.' },
+
+    { id: 'c41', s: 247.1, e: 250.6, en: 'Matan, do you take Lior to be your lawfully wedded wife?', he: 'מתן, האם אתה לוקח את ליאור להיות אשתך כדין?' },
+    { id: 'c42', s: 250.8, e: 259.4, en: 'Repeat after me, please: I, Matan, take you, Lior, to be my wife,', he: 'חזור אחריי, בבקשה: אני, מתן, לוקח אותך, ליאור, להיות אשתי,' },
+    { id: 'c43', s: 259.4, e: 267.6, en: 'and I pledge to you my friendship, support, understanding and love.', he: 'ומבטיח לך את חברותי, תמיכתי, הבנתי ואהבתי.' },
+    { id: 'c44', s: 268.0, e: 272.4, en: "So you can place the ring on Lior's finger, and repeat after me:", he: 'עכשיו שים את הטבעת על האצבע של ליאור, וחזור אחריי:' },
+    { id: 'c45', s: 272.7, e: 278.4, en: 'I give you this ring as a symbol of my pledge.', he: 'אני נותן לך את הטבעת הזאת כסמל להבטחתי.', check: true },
+
+    { id: 'c46', s: 279.0, e: 282.2, en: 'And would you like to share a couple of personal vows?', he: 'ותרצו לומר כמה נדרים אישיים?' },
+    { id: 'c47', s: 282.4, e: 289.4, en: "I love you like I didn't know it was possible to love a person.", he: 'אני אוהבת אותך כמו שלא ידעתי שאפשר לאהוב בן אדם.', check: true },
+    { id: 'c48', s: 289.8, e: 295.8, en: '', he: '', check: true },
+
+    { id: 'c49', s: 306.0, e: 309.9, en: 'And with those beautiful words,', he: 'ובמילים היפות האלה,' },
+    { id: 'c50', s: 309.9, e: 313.6, en: 'with the power vested in me by the State of Massachusetts', he: 'בסמכות שהוענקה לי על ידי מדינת מסצ׳וסטס' },
+    { id: 'c51', s: 313.6, e: 318.5, en: 'as a Justice of the Peace, I now pronounce you husband and wife.', he: 'כשופטת שלום, אני מכריזה עליכם כעל בעל ואישה.' },
+    { id: 'c52', s: 318.7, e: 321.0, en: 'You may kiss your bride.', he: 'אתה יכול לנשק את הכלה.' },
+  ],
+};

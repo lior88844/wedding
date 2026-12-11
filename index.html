@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lior & Matan — The wedding issue</title>
+<meta name="description" content="Our wedding at City Hall on December 8, 2026, as a magazine: photographs from the steps to the diner, and the ceremony on film.">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lior & Matan — The wedding issue">
+<meta property="og:description" content="Our wedding at City Hall on December 8, 2026: photographs from the steps to the diner, and the ceremony on film.">
+<meta property="og:image" content="https://lior88844.github.io/wedding/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="claude:search" content="A wedding photo album laid out like a printed bridal magazine: a cover, a contents page, two-page spreads of photographs in time order, and a ceremony film with English and Hebrew subtitles. Click any photo to see it large. Also called a wedding album, photo magazine or wedding website.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Heebo:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/mag-photos.js"></script>
+<script src="assets/ceremony.js"></script>
+<script src="assets/nav.js"></script>
+<style>
+  /* A printed magazine on a table: every screen is one open spread (two pages, 3:4 each) with a fold in the
+     middle. Everything on a spread is sized in u (1% of the spread's height), so a spread scales as a whole,
+     the way a printed page does. */
+  :root {
+    --serif: 'Bodoni Moda', 'Bodoni 72', Didot, 'Times New Roman', serif;
+    --text: 'Newsreader', Georgia, 'Times New Roman', serif;
+    --ink: #1e1a16;
+    --muted: #8b8177;
+    --hair: #e3dcd1;
+    --gold: #a8833f;
+    --cream: #f0d9a8;
+    --paper: #fffdf9;
+    --table: #ece7e0;
+    --m: 22px;
+    --sh: max(460px, min(calc(100vh - 2 * var(--m)), calc((100vw - 2 * var(--m)) / 1.5)));
+    --u: calc(var(--sh) / 100);
+    --gap: calc(2.2 * var(--u));
+    --capH: calc(2.9 * var(--u));
+  }
+  html { scroll-snap-type: y mandatory; background: var(--table); }
+  body { background: var(--table); color: var(--ink); font-family: var(--text); font-weight: 400; }
+  figure { margin: 0; min-width: 0; min-height: 0; }
+  .ph { display: block; width: 100%; height: auto; cursor: zoom-in; }
+
+  .spread {
+    position: relative; overflow: hidden;
+    width: calc(var(--sh) * 1.5); height: var(--sh);
+    margin: max(var(--m), calc((100vh - var(--sh)) / 2)) auto;
+    background: var(--paper);
+    box-shadow: 0 0 0 1px rgba(90,70,45,.035), 0 2px 5px rgba(90,70,45,.06), 0 34px 70px -36px rgba(70,50,30,.42);
+    scroll-snap-align: center;
+    display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 100%;
+  }
+  /* the fold between the two pages */
+  .spread::after {
+    content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none;
+    background: linear-gradient(90deg, transparent calc(50% - 7 * var(--u)), rgba(70,48,26,.035) calc(50% - 2.6 * var(--u)),
+      rgba(70,48,26,.13) calc(50% - .2 * var(--u)), rgba(255,255,255,.12) 50%, rgba(70,48,26,.10) calc(50% + .25 * var(--u)),
+      rgba(70,48,26,.03) calc(50% + 2.6 * var(--u)), transparent calc(50% + 7 * var(--u)));
+  }
+  .cover::after, .centerfold::after { display: none; }
+
+  /* pages: generous outer margins, a narrower one at the fold */
+  .pg { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column;
+    padding: calc(8 * var(--u)) calc(6 * var(--u)) calc(9 * var(--u)) calc(7 * var(--u)); }
+  .pg.l { grid-column: 1; }
+  .pg.r { grid-column: 2; padding-left: calc(6 * var(--u)); padding-right: calc(7 * var(--u)); }
+  .pg.bleed { padding: 0; overflow: hidden; }
+  .pg.bleed > .ph { position: absolute; inset: 0; height: 100%; object-fit: cover; }
+
+  /* folios: page number and running title at the foot of each page */
+  .folio { position: absolute; z-index: 5; bottom: calc(3.7 * var(--u)); display: flex; align-items: baseline; gap: calc(1.5 * var(--u));
+    font: 500 max(8.5px, calc(1.02 * var(--u)))/1 var(--sans); letter-spacing: .26em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+  .folio b { font: 400 max(11px, calc(1.6 * var(--u)))/1 var(--serif); letter-spacing: 0; color: var(--ink); font-variant-numeric: lining-nums; }
+  .folio.l { left: calc(7 * var(--u)); }
+  .folio.r { right: calc(7 * var(--u)); }
+  .bleed-l .folio.l, .bleed-r .folio.r, .full .folio { display: none; }
+
+  /* type */
+  .eyebrow { font: 500 max(9px, calc(1.1 * var(--u)))/1.3 var(--sans); letter-spacing: .32em; text-transform: uppercase; color: var(--gold); }
+  .head { font: 400 calc(10 * var(--u))/.86 var(--serif); letter-spacing: -.035em; margin: calc(2.2 * var(--u)) 0 0; text-wrap: balance; }
+  .deck { font: italic 400 calc(2.4 * var(--u))/1.32 var(--serif); color: #4a4139; margin: calc(2.6 * var(--u)) 0 0; max-width: 30ch; text-wrap: pretty; }
+  .body { font: 400 max(12.5px, calc(1.7 * var(--u)))/1.58 var(--text); color: #3d3630; margin: calc(2.4 * var(--u)) 0 0; max-width: 42ch;
+    text-align: justify; hyphens: auto; text-wrap: pretty; }
+  .body::first-letter { float: left; font: 400 calc(5.4 * var(--u))/.8 var(--serif); padding: calc(.55 * var(--u)) calc(.9 * var(--u)) 0 0; color: var(--ink); }
+  .cap { font: italic 400 max(10px, calc(1.3 * var(--u)))/1.35 var(--text); color: var(--muted); margin-top: calc(.9 * var(--u)); }
+  .cap b { font: 500 max(8.5px, calc(1 * var(--u)))/1 var(--sans); font-style: normal; letter-spacing: .14em; color: var(--gold); margin-right: calc(.8 * var(--u)); }
+  .cap.on { position: absolute; z-index: 2; left: calc(3 * var(--u)); bottom: calc(2.6 * var(--u)); max-width: 60%; margin: 0;
+    color: rgba(255,255,255,.94); text-shadow: 0 1px 10px rgba(0,0,0,.5); }
+  .cap.on b { color: var(--cream); }
+  .cap.on.rt { left: auto; right: calc(3 * var(--u)); text-align: right; }
+  .note { font: 500 max(8.5px, calc(1 * var(--u)))/1.3 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: #c2b6a6; margin-top: calc(1.2 * var(--u)); }
+  .quote { font: italic 400 calc(3.2 * var(--u))/1.18 var(--serif); margin: 0; text-wrap: pretty; }
+  .quote::before { content: ''; display: block; width: calc(5 * var(--u)); height: 1px; background: var(--gold); margin-bottom: calc(2.4 * var(--u)); }
+  .rule { width: calc(7 * var(--u)); height: 1px; background: var(--gold); margin-top: calc(3 * var(--u)); }
+
+  /* a photo that fills what's left of its page */
+  .grow { flex: 1 1 0; min-height: calc(16 * var(--u)); display: flex; flex-direction: column; margin-top: calc(3.6 * var(--u)); }
+  .grow .ph { flex: 1 1 0; min-height: 0; height: 100%; object-fit: cover; }
+  .grow.first { margin: 0 0 calc(3.6 * var(--u)); }
+  /* a framed print laid over a full-bleed photo */
+  .inset { position: absolute; z-index: 3; background: var(--paper); padding: calc(.9 * var(--u)) calc(.9 * var(--u)) calc(.3 * var(--u));
+    box-shadow: 0 1px 2px rgba(30,20,10,.12), 0 22px 44px -20px rgba(30,20,10,.55); }
+  .inset .ph { height: auto; }
+  .inset .cap { margin-top: calc(.7 * var(--u)); }
+  /* a dark wash under white type on a photo */
+  .dim::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+  .over { position: absolute; z-index: 2; color: #fff; text-shadow: 0 1px 24px rgba(0,0,0,.3); }
+  .over .eyebrow { color: rgba(255,255,255,.88); }
+  .over .head, .over .deck { color: #fff; }
+
+  /* ---------- cover: a single page, closed on the table ---------- */
+  .cover { display: block; width: calc(var(--sh) * .75); background: #2a1d18; }
+  .cover > .ph { position: absolute; inset: 0; height: 100%; object-fit: cover; object-position: 66% 50%; }
+  .cover .shade { position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(28,14,10,.5) 0%, rgba(28,14,10,0) 24%),
+                linear-gradient(0deg, rgba(20,10,8,.66) 0%, rgba(20,10,8,0) 46%),
+                linear-gradient(90deg, rgba(20,10,8,.32) 0%, rgba(20,10,8,0) 48%); }
+  .cover .mast { position: absolute; left: calc(3.4 * var(--u)); right: calc(3.4 * var(--u)); top: calc(3.2 * var(--u)); color: #fff; text-align: center; }
+  .cover .title { width: max-content; margin: calc(1.2 * var(--u)) auto calc(1.4 * var(--u)); white-space: nowrap;
+    font: 500 calc(8.4 * var(--u))/.84 var(--serif); letter-spacing: -.015em; text-transform: uppercase; color: #fff; }
+  .cover .title i { font-weight: 400; color: var(--cream); text-transform: none; }
+  .cover .issue { font: 500 max(8px, calc(1 * var(--u)))/1.2 var(--sans); letter-spacing: .36em; text-transform: uppercase; color: rgba(255,255,255,.92); }
+  .cover .lines { position: absolute; left: calc(4.4 * var(--u)); bottom: calc(5 * var(--u)); width: calc(31 * var(--u));
+    display: flex; flex-direction: column; gap: calc(2.8 * var(--u)); color: #fff; text-shadow: 0 1px 18px rgba(0,0,0,.35); }
+  .cl { display: block; color: inherit; text-decoration: none; }
+  .cl .k { display: block; font: 400 calc(3 * var(--u))/1.02 var(--serif); letter-spacing: -.01em; }
+  .cl .d { display: block; margin-top: calc(.9 * var(--u)); font: 500 max(8px, calc(.98 * var(--u)))/1.5 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: rgba(255,255,255,.86); }
+  .cl.lead .k { font-style: italic; font-size: calc(5.4 * var(--u)); letter-spacing: -.02em; }
+  .cl .count { color: var(--cream); font-size: 1.5em; font-variant-numeric: lining-nums; }
+  .cl:hover .k, .cl:focus-visible .k { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .14em; }
+  .barcode { position: absolute; right: calc(4 * var(--u)); bottom: calc(4.2 * var(--u)); background: #fff;
+    padding: calc(1 * var(--u)) calc(1.2 * var(--u)) calc(.7 * var(--u)); display: grid; gap: calc(.5 * var(--u)); }
+  .barcode svg { display: block; width: calc(10.5 * var(--u)); height: calc(5 * var(--u)); fill: var(--ink); }
+  .barcode span { font: 500 max(6.5px, calc(.78 * var(--u)))/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--ink); text-align: center; }
+
+  /* ---------- contents ---------- */
+  .ctitle { font: 400 calc(14.5 * var(--u))/.8 var(--serif); letter-spacing: -.045em; margin: calc(2.4 * var(--u)) 0 0; }
+  .cline { font: italic 400 calc(2.2 * var(--u))/1.35 var(--serif); color: #4a4139; margin: calc(2.4 * var(--u)) 0 0; }
+  .toc { list-style: none; padding: 0; margin: auto 0 0; border-top: 1px solid var(--ink); counter-reset: none; }
+  .toc li { border-bottom: 1px solid var(--hair); }
+  .toc a { display: grid; grid-template-columns: calc(7.5 * var(--u)) 1fr; align-items: baseline; padding: calc(1.15 * var(--u)) 0;
+    color: inherit; text-decoration: none; transition: color .25s; }
+  .toc .n { font: 400 calc(2.5 * var(--u))/1 var(--serif); color: var(--gold); font-variant-numeric: lining-nums tabular-nums; }
+  .toc .t { font: 400 calc(2.45 * var(--u))/1.1 var(--serif); }
+  .toc a:hover .t, .toc a:focus-visible .t { font-style: italic; }
+  .thumbs { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, minmax(0, 1fr)); gap: calc(1.3 * var(--u)); }
+  .thumbs a { position: relative; display: block; overflow: hidden; background: var(--hair); }
+  .thumbs img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%; transition: transform .7s cubic-bezier(.2,.7,.2,1); }
+  .thumbs a:hover img, .thumbs a:focus-visible img { transform: scale(1.045); }
+  .thumbs .n { position: absolute; left: calc(1.2 * var(--u)); bottom: calc(1 * var(--u)); font: 400 calc(3.2 * var(--u))/1 var(--serif);
+    color: #fff; text-shadow: 0 1px 14px rgba(0,0,0,.45); font-variant-numeric: lining-nums; }
+
+  /* ---------- chapter openers ---------- */
+  #ch2 .inset { left: calc(81.5 * var(--u)); bottom: calc(6.5 * var(--u)); width: calc(25 * var(--u)); }
+  .pg.stack { padding: 0; display: grid; grid-template-rows: 1fr 1fr; gap: calc(.5 * var(--u)); }
+  .pg.stack figure { position: relative; overflow: hidden; }
+  .pg.stack .ph { position: absolute; inset: 0; height: 100%; object-fit: cover; }
+  #ch4 .dim::after, .full .dim::after { background: linear-gradient(180deg, rgba(20,12,8,0) 46%, rgba(20,12,8,.62) 100%); }
+  #ch4 .over { left: calc(7 * var(--u)); right: calc(6 * var(--u)); bottom: calc(8 * var(--u)); }
+  #ch4 .over .head { font-style: italic; font-size: calc(11 * var(--u)); }
+  #ch4 .pg.r .deck { margin-top: 0; font-size: calc(3 * var(--u)); max-width: 24ch; }
+  #ch4 .pg.r .quote { margin-top: calc(3.4 * var(--u)); }
+  .full { display: block; }
+  .full > .sb { position: absolute; inset: 0; }
+  .full > .sb .ph { height: 100%; object-fit: cover; }
+  .full .dim::after { background: linear-gradient(160deg, rgba(20,12,8,.55) 0%, rgba(20,12,8,.18) 34%, rgba(20,12,8,0) 55%); }
+  .full .over { left: calc(7 * var(--u)); top: calc(8 * var(--u)); width: calc(54 * var(--u)); }
+  .full .over .head { font-size: calc(11 * var(--u)); }
+  .full .over .deck { color: rgba(255,255,255,.92); max-width: 24ch; }
+  #ch6 .inset { right: calc(7 * var(--u)); bottom: calc(7 * var(--u)); width: calc(26 * var(--u)); }
+  #ch6 .sb .cap.on { bottom: calc(3 * var(--u)); left: calc(7 * var(--u)); }
+
+  /* the centerfold: the first kiss, whole and full height across the middle of the spread */
+  .centerfold { grid-template-columns: 1fr auto 1fr; }
+  .centerfold > .side { display: flex; flex-direction: column; justify-content: center; padding: 0 calc(5 * var(--u)); min-width: 0; }
+  .centerfold > .side.l { align-items: flex-end; text-align: right; }
+  .centerfold > .side.l .head { font-size: calc(9.4 * var(--u)); }
+  .centerfold figure { height: 100%; }
+  .centerfold figure .ph { height: 100%; width: auto; max-width: none; }
+  .centerfold .when { font: 400 calc(7 * var(--u))/1 var(--serif); color: var(--gold); font-variant-numeric: lining-nums; }
+  .centerfold .side.r .deck { max-width: 22ch; }
+
+  /* the ceremony film */
+  .film .head { font-size: calc(7.6 * var(--u)); }
+  .film .marks-h { margin-top: auto; }
+  .film .marks { list-style: none; padding: 0; margin: calc(1.2 * var(--u)) 0 0; border-top: 1px solid var(--ink); }
+  .film .marks li { display: flex; gap: calc(1.8 * var(--u)); align-items: baseline; padding: calc(.95 * var(--u)) 0; border-bottom: 1px solid var(--hair);
+    font: 400 calc(2.05 * var(--u))/1.15 var(--serif); cursor: pointer; transition: color .25s; }
+  .film .marks li:hover, .film .marks li:focus-visible, .film .marks li.now { color: var(--gold); outline: none; }
+  .film .marks li.now span:last-child { font-style: italic; }
+  .film .marks .tc { font: 500 max(9px, calc(1.05 * var(--u)))/1 var(--sans); letter-spacing: .12em; color: var(--gold); min-width: calc(4.4 * var(--u)); }
+  .film .pg.r { align-items: center; justify-content: center; padding-top: calc(5 * var(--u)); padding-bottom: calc(8 * var(--u)); }
+  .film .screen { position: relative; height: calc(77 * var(--u)); aspect-ratio: 480 / 854; background: #1a1411; box-shadow: 0 22px 50px -26px rgba(30,20,10,.6); }
+  .film video { width: 100%; height: 100%; display: block; object-fit: contain; background: #1a1411; }
+  .film .sub { position: absolute; left: 5%; right: 5%; bottom: 11%; text-align: center; pointer-events: none; }
+  .film .sub span { display: inline; padding: .28em .6em; background: rgba(20,14,10,.68); color: #fff; border-radius: 2px;
+    font: 500 max(12px, calc(1.75 * var(--u)))/1.7 var(--sans); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .film .sub[dir=rtl] span { font-family: 'Heebo', var(--sans); }
+  .film .langs { display: flex; align-items: center; gap: calc(.6 * var(--u)); margin-top: calc(2 * var(--u)); }
+  .film .langs .eyebrow { margin-right: calc(1 * var(--u)); color: var(--muted); }
+  .film .langs button { font: 500 max(9.5px, calc(1.05 * var(--u)))/1 var(--sans); letter-spacing: .16em; text-transform: uppercase;
+    padding: calc(.9 * var(--u)) calc(1.4 * var(--u)); border: 1px solid var(--hair); background: transparent; color: var(--ink); cursor: pointer;
+    transition: background .2s, color .2s, border-color .2s; }
+  .film .langs button:hover { border-color: var(--ink); }
+  .film .langs button:active { transform: translateY(1px); }
+  .film .langs button[lang=he] { font-family: 'Heebo', var(--sans); letter-spacing: .02em; text-transform: none; font-size: max(11px, calc(1.2 * var(--u))); }
+  .film .langs button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+  /* back page */
+  .back .pg.l { justify-content: space-between; }
+  .back .quote { margin-top: calc(4 * var(--u)); }
+  .back .end { font: italic 400 calc(6.6 * var(--u))/.98 var(--serif); letter-spacing: -.02em; }
+  .back .end em { display: block; color: var(--gold); }
+  .back .end em::after, .back .end .edited::after { content: ''; display: inline-block; width: calc(1.2 * var(--u)); height: calc(1.2 * var(--u)); background: var(--gold); transform: rotate(45deg); margin-left: calc(1.8 * var(--u)); vertical-align: .22em; }
+  .back .pg.r { justify-content: center; }
+
+  /* photo pages: the rest of each chapter, uncropped, laid out page by page */
+  .pics .pg { align-items: center; justify-content: center; }
+  .pics .pg.wide { grid-column: 1 / -1; padding: calc(8 * var(--u)) calc(7 * var(--u)) calc(9 * var(--u)); }
+  .pics .page { display: flex; flex-direction: column; gap: var(--gap); }
+  .pics .page.cols { flex-direction: row; align-items: flex-start; }
+  .pics .prow { display: flex; gap: var(--gap); }
+  .pics .pcol { display: flex; flex-direction: column; gap: var(--gap); }
+  .pics figure { flex: none; min-width: 0; }
+  .pics .cap { height: var(--capH); margin: 0; padding-top: calc(.85 * var(--u)); box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+  /* ---------- edit mode ---------- */
+  .edit-ui button { font: 500 12px/1 var(--sans); letter-spacing: .04em; cursor: pointer; border-radius: 999px; }
+  .edit-toggle { position: fixed; z-index: 60; top: 14px; right: 14px; padding: 9px 16px; border: 1px solid var(--hair); background: rgba(255,255,255,.92); color: var(--ink); box-shadow: 0 2px 14px rgba(0,0,0,.08); }
+  .edit-bar { position: fixed; z-index: 60; top: 10px; left: 50%; transform: translateX(-50%); display: none; align-items: center; gap: 14px;
+    padding: 8px 8px 8px 18px; background: var(--ink, #2b2622); color: #fff; border-radius: 999px; box-shadow: 0 6px 30px rgba(0,0,0,.22);
+    font: 400 12.5px/1.3 var(--sans); max-width: calc(100vw - 20px); }
+  .edit-bar .status { color: #e6c98c; min-width: 4em; }
+  .edit-bar button { white-space: nowrap; padding: 8px 14px; border: 0; background: rgba(255,255,255,.14); color: #fff; }
+  .edit-bar .done-btn { background: #fff; color: var(--ink, #2b2622); }
+  .editing .edit-bar { display: flex; }
+  .editing .edit-toggle { display: none; }
+  .tray { position: fixed; z-index: 60; top: 62px; left: 50%; transform: translateX(-50%); width: min(720px, calc(100vw - 20px)); max-height: 60vh; overflow: auto;
+    background: #fff; border-radius: 14px; box-shadow: 0 10px 40px rgba(0,0,0,.25); padding: 16px; }
+  .tray-empty { margin: 4px; color: var(--muted); font-size: 13px; }
+  .tray-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; }
+  .tray figure img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; display: block; border-radius: 4px; }
+  .tray figcaption { font-size: 11px; color: var(--muted); margin: 6px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tray figure button { padding: 6px 12px; border: 1px solid var(--hair); background: #fff; }
+  .subs-ed { position: fixed; z-index: 61; top: 62px; right: 10px; bottom: 10px; width: min(460px, calc(100vw - 20px)); overflow: auto;
+    background: #fff; border-radius: 14px; box-shadow: 0 10px 40px rgba(0,0,0,.25); padding: 0 16px 16px; }
+  .subs-head { position: sticky; top: 0; background: #fff; padding: 16px 0 12px; border-bottom: 1px solid var(--hair); display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 12px; z-index: 1; }
+  .subs-head b { font: 500 14px/1.2 var(--sans); }
+  .subs-head p { grid-column: 1 / -1; margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+  .subs-head .subs-close { padding: 7px 12px; border: 1px solid var(--hair); background: #fff; }
+  .subs-ed .flag { font: 500 10px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: #fff; background: var(--gold); padding: 3px 6px; border-radius: 3px; white-space: nowrap; }
+  .srow { display: grid; grid-template-columns: 48px 1fr auto; gap: 10px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--hair); }
+  .srow.check { background: linear-gradient(90deg, rgba(230,201,140,.22), transparent 70%); }
+  .srow .tc { padding: 5px 0; border: 1px solid var(--hair); background: #fff; color: var(--gold); font: 500 11px/1 var(--sans); }
+  .srow .txt > div { font: 400 14px/1.45 var(--sans); color: var(--ink); padding: 2px 4px; border-radius: 3px; outline: 1px dashed transparent; }
+  .srow .txt > div + div { margin-top: 4px; font-family: 'Heebo', var(--sans); color: #5a524a; }
+  .srow .txt > div:hover { outline-color: rgba(184,146,74,.55); }
+  .srow .txt > div:focus { outline: 2px solid var(--gold); background: rgba(230,201,140,.12); }
+  .srow .txt > div:empty::before { content: 'Empty: type what was said'; opacity: .45; font-style: italic; }
+  .srow .txt > div[lang=he]:empty::before { content: 'ריק: כתבי מה נאמר'; }
+  .hide-btn { position: fixed; z-index: 55; padding: 8px 13px; border: 0; background: rgba(30,20,14,.82); color: #fff; }
+  .editing [data-edit], .editing .ct { outline: 1px dashed rgba(184,146,74,.6); outline-offset: 4px; cursor: text; border-radius: 2px; }
+  .editing .over [data-edit], .editing .cover [data-edit] { outline-color: rgba(255,255,255,.7); }
+  .editing [data-edit]:hover, .editing .ct:hover { outline-color: var(--gold); }
+  .editing [data-edit]:focus, .editing .ct:focus { outline: 2px solid var(--gold); background: rgba(230,201,140,.12); }
+  .editing [data-edit]:empty::before { content: 'Empty: click to write'; opacity: .45; font-style: italic; }
+  .editing .ph[data-k] { cursor: pointer; }
+  .editing .cover .ph, .editing .centerfold .ph { cursor: default; }
+  .editing .cl, .editing .toc a, .editing .thumbs a { cursor: text; }
+  img.picked { outline: 3px solid var(--gold); outline-offset: -3px; }
+  [data-edit].edited { white-space: pre-line; }
+  .editing .pics .cap { overflow: visible; }
+  [hidden] { display: none !important; }
+  .live .idea-nav, .live .edit-ui { display: none !important; }
+
+  /* ---------- phones and narrow windows: one page after another ---------- */
+  @media (max-width: 820px) {
+    :root { --u: 6.4px; --gap: 10px; }
+    html { scroll-snap-type: none; }
+    .spread { display: block; width: auto; height: auto; margin: 0 0 10px; padding-bottom: 46px; box-shadow: none; }
+    .spread::after { display: none; }
+    .pg, .pg.r { padding: 40px 22px 0; }
+    .pg.bleed { padding: 0; }
+    .pg.bleed > .ph { position: static; height: auto; aspect-ratio: 4 / 5; }
+    .folio { bottom: 18px; }
+    .folio.l { display: none; }
+    .folio.r, .bleed-r .folio.r, .full .folio.r { display: flex; right: 22px; }
+    .head { font-size: 58px; }
+    .deck { font-size: 19px; max-width: none; }
+    .body { font-size: 15.5px; max-width: none; }
+    .cap { font-size: 12.5px; }
+    .cap b { font-size: 10px; }
+    .cap.on { position: static; max-width: none; padding: 8px 22px 0; color: var(--muted); text-shadow: none; }
+    .cap.on b { color: var(--gold); }
+    .cap.on.rt { text-align: left; }
+    .grow, .grow.first { flex: none; min-height: 0; margin: 26px 0 0; }
+    .grow.first { margin: 0 0 26px; }
+    .grow .ph { flex: none; height: auto; }
+    .inset { position: relative; left: auto !important; right: auto !important; bottom: auto !important; width: auto !important;
+      margin: 26px 22px 0; padding: 0; box-shadow: none; background: none; }
+    .quote { font-size: 24px; }
+    .rule { width: 48px; }
+
+    .cover { --u: calc(100vw / 75); width: 100%; height: calc(100vw / .75); margin: 0 0 10px; padding: 0; }
+    .cover .cl .d, .cover .issue { font-size: max(8px, calc(1 * var(--u))); }
+
+    .ctitle { font-size: 76px; }
+    .cline { font-size: 18px; }
+    .toc { margin-top: 30px; }
+    .toc a { grid-template-columns: 48px 1fr; padding: 11px 0; }
+    .toc .n { font-size: 18px; }
+    .toc .t { font-size: 21px; }
+    .thumbs { flex: none; display: grid; grid-template-rows: none; gap: 8px; margin-top: 30px; }
+    .thumbs a { aspect-ratio: 3 / 2; }
+    .thumbs .n { font-size: 22px; left: 10px; bottom: 8px; }
+
+    .pg.stack { display: block; padding: 0; }
+    .pg.stack figure { position: static; }
+    .pg.stack .ph { position: static; height: auto; }
+    .pg.stack figure + figure { margin-top: 6px; }
+    #ch4 .over { left: 22px; right: 22px; bottom: 26px; }
+    #ch4 .over .head { font-size: 60px; }
+    #ch4 .pg.r .deck { font-size: 21px; }
+    .full > .sb { position: relative; }
+    .full > .sb .ph { height: auto; }
+    .full .dim::after { display: none; }
+    .full .over { position: static; color: var(--ink); text-shadow: none; padding: 34px 22px 0; width: auto; }
+    .full .over .eyebrow { color: var(--gold); }
+    .full .over .head, .full .over .deck { color: var(--ink); }
+    .full .over .head { font-size: 58px; }
+
+    .centerfold { display: block; }
+    .centerfold > .side, .centerfold > .side.l { padding: 40px 22px 0; align-items: flex-start; text-align: left; }
+    .centerfold > .side.l .head { font-size: 58px; }
+    .centerfold figure { height: auto; margin-top: 26px; }
+    .centerfold figure .ph { width: 100%; height: auto; }
+    .centerfold .when { font-size: 44px; }
+
+    .film .head { font-size: 46px; }
+    .film .marks-h { margin-top: 30px; }
+    .film .marks li { font-size: 18px; padding: 10px 0; }
+    .film .marks .tc { min-width: 3em; }
+    .film .pg.r { padding-top: 30px; }
+    .film .screen { height: auto; width: min(100%, 420px); }
+    .film .sub { bottom: 64px; }
+    .film .sub span { font-size: 14px; }
+    .film .langs button { font-size: 11px; padding: 9px 13px; }
+
+    .back .end { font-size: 44px; margin-top: 34px; }
+    .pics .pg { display: block; padding: 34px 22px 0; }
+    .pics .prow + .prow { margin-top: 16px; }
+    .pics .cap { height: auto; white-space: normal; padding-top: 7px; }
+
+    .edit-bar { flex-wrap: wrap; justify-content: center; border-radius: 16px; width: calc(100vw - 20px); gap: 8px; padding: 10px; }
+    .edit-bar .msg { width: 100%; text-align: center; }
+  }
+</style>
+</head>
+<body>
+<section class="spread cover" data-run="">
+  <img class="ph" data-k="A7305840" alt="" fetchpriority="high">
+  <div class="shade"></div>
+  <header class="mast">
+    <div class="issue" data-edit="cover-issue">The winter wedding issue · No. 01</div>
+    <h1 class="title">Lior <i>&amp;</i> Matan</h1>
+    <div class="issue" data-edit="cover-date">December 8, 2026 · City Hall</div>
+  </header>
+  <nav class="lines" aria-label="In this issue">
+    <a class="cl lead" href="#ch5"><span class="k" data-edit="cl1-k">Just married</span><span class="d" data-edit="cl1">The first kiss, in the council chamber</span></a>
+    <a class="cl" href="#film"><span class="k" data-edit="cl2-k">The ceremony, on film</span><span class="d" data-edit="cl2">Every word, in English and Hebrew</span></a>
+    <a class="cl" href="#ch1"><span class="k"><span class="count"></span> <span data-edit="cl3-k">photographs</span></span><span class="d" data-edit="cl3">From the City Hall steps to the diner</span></a>
+  </nav>
+  <div class="barcode" aria-hidden="true"><svg viewBox="0 0 10 10" preserveAspectRatio="none"></svg><span>No. 01 · Winter 2026</span></div>
+</section>
+
+<section class="spread contents" id="contents" data-run="Contents">
+  <div class="pg l">
+    <div class="eyebrow" data-edit="contents-eyebrow">In this issue</div>
+    <h2 class="ctitle">Contents</h2>
+    <p class="cline" data-edit="contents-line">Seven chapters and a film, in the order the day happened.</p>
+    <ol class="toc">
+      <li><a href="#ch1"><span class="n"></span><span class="t" data-edit="toc1">On the steps</span></a></li>
+      <li><a href="#ch2"><span class="n"></span><span class="t" data-edit="toc2">Sitting in the sun</span></a></li>
+      <li><a href="#ch3"><span class="n"></span><span class="t" data-edit="toc3">Inside City Hall</span></a></li>
+      <li><a href="#ch4"><span class="n"></span><span class="t" data-edit="toc4">The ceremony</span></a></li>
+      <li><a href="#film"><span class="n"></span><span class="t" data-edit="toc-film">The ceremony, on film</span></a></li>
+      <li><a href="#ch5"><span class="n"></span><span class="t" data-edit="toc5">Just married</span></a></li>
+      <li><a href="#ch6"><span class="n"></span><span class="t" data-edit="toc6">Into Central Square</span></a></li>
+      <li><a href="#ch7"><span class="n"></span><span class="t" data-edit="toc7">At the diner</span></a></li>
+    </ol>
+  </div>
+  <div class="pg r">
+    <div class="thumbs">
+      <a href="#ch1" tabindex="-1"><img alt=""><span class="n"></span></a>
+      <a href="#ch2" tabindex="-1"><img alt=""><span class="n"></span></a>
+      <a href="#ch3" tabindex="-1"><img alt=""><span class="n"></span></a>
+      <a href="#ch4" tabindex="-1"><img alt=""><span class="n"></span></a>
+      <a href="#film" tabindex="-1"><img alt=""><span class="n"></span></a>
+      <a href="#ch5" tabindex="-1"><img alt=""><span class="n"></span></a>
+      <a href="#ch6" tabindex="-1"><img alt=""><span class="n"></span></a>
+      <a href="#ch7" tabindex="-1"><img alt=""><span class="n"></span></a>
+    </div>
+  </div>
+</section>
+
+<section class="spread op bleed-l" id="ch1" data-run="On the steps">
+  <figure class="pg l bleed"><img class="ph" data-k="A7305769" alt="" style="object-position:50% 62%"><figcaption class="cap on" data-cap="A7305769"></figcaption></figure>
+  <div class="pg r">
+    <div class="eyebrow" data-edit="ch1-eyebrow">Chapter one</div>
+    <h2 class="head" data-edit="ch1-title">On the<br>steps</h2>
+    <p class="deck" data-edit="ch1-deck">A white coat, a small bouquet, and the sandstone steps of City Hall.</p>
+    <p class="body" data-edit="ch1-text">By <span data-time="0E5A6283"></span> the two of you were at the big arched door. Your own words about the morning would go here — how you got ready, who came, what you were thinking on the way up.</p>
+    <div class="note" data-for="ch1-text">Sample text · yours goes here</div>
+    <figure class="grow"><img class="ph" data-k="0E5A6283" alt="" style="object-position:42% 40%"><figcaption class="cap" data-cap="0E5A6283"></figcaption></figure>
+  </div>
+</section>
+
+<template class="pics-src" data-run="On the steps" data-keys="0E5A6270 0E5A6287 A7305761 A7305766 0E5A6289 A7305767 A7305771 0E5A6306 A7305775 0E5A6308 0E5A6312 0E5A6314 A7305777"></template>
+
+<section class="spread op bleed-r" id="ch2" data-run="Sitting in the sun">
+  <div class="pg l">
+    <div class="eyebrow" data-edit="ch2-eyebrow">Chapter two</div>
+    <h2 class="head" data-edit="ch2-title">Sitting in the sun</h2>
+    <p class="deck" data-edit="ch2-deck">A warm stone ledge, a rainbow bench, and a few quiet minutes before going inside.</p>
+    <figure class="grow"><img class="ph" data-k="0E5A6324" alt="" style="object-position:50% 45%"><figcaption class="cap" data-cap="0E5A6324"></figcaption></figure>
+  </div>
+  <figure class="pg r bleed"><img class="ph" data-k="0E5A6336" alt="" style="object-position:52% 50%"><figcaption class="cap on rt" data-cap="0E5A6336"></figcaption></figure>
+  <figure class="inset"><img class="ph" data-k="0E5A6338" alt=""><figcaption class="cap" data-cap="0E5A6338"></figcaption></figure>
+</section>
+
+<template class="pics-src" data-run="Sitting in the sun" data-keys="A7305785 0E5A6335 A7305786"></template>
+
+<section class="spread op bleed-r" id="ch3" data-run="Inside City Hall">
+  <div class="pg l">
+    <div class="eyebrow" data-edit="ch3-eyebrow">Chapter three</div>
+    <h2 class="head" data-edit="ch3-title">Inside City Hall</h2>
+    <p class="deck" data-edit="ch3-deck">A wooden bench in the hallway, the grand staircase, and family on the stairs.</p>
+    <figure class="grow"><img class="ph" data-k="0E5A6397" alt="" style="object-position:50% 40%"><figcaption class="cap" data-cap="0E5A6397"></figcaption></figure>
+  </div>
+  <div class="pg r stack">
+    <figure><img class="ph" data-k="0E5A6368" alt="" style="object-position:50% 45%"><figcaption class="cap on rt" data-cap="0E5A6368"></figcaption></figure>
+    <figure><img class="ph" data-k="0E5A6384" alt="" style="object-position:50% 50%"><figcaption class="cap on rt" data-cap="0E5A6384"></figcaption></figure>
+  </div>
+</section>
+
+<template class="pics-src" data-run="Inside City Hall" data-keys="0E5A6343 0E5A6348 A7305790 0E5A6359 0E5A6362 A7305792 A7305793 A7305802 A7305806 A7305808 A7305809 A7305811 A7305814 0E5A6403"></template>
+
+<section class="spread op bleed-l" id="ch4" data-run="The ceremony">
+  <figure class="pg l bleed dim"><img class="ph" data-k="0E5A6435" alt="" style="object-position:36% 40%">
+    <div class="over"><div class="eyebrow" data-edit="ch4-eyebrow">Chapter four</div><h2 class="head" data-edit="ch4-title">The<br>ceremony</h2></div>
+  </figure>
+  <div class="pg r">
+    <p class="deck" data-edit="ch4-deck">Vows and rings in the council chamber at City Hall.</p>
+    <figure class="grow"><img class="ph" data-k="0E5A6446" alt="" style="object-position:50% 45%"><figcaption class="cap" data-cap="0E5A6446"></figcaption></figure>
+    <p class="quote" data-edit="ch4-quote">A line from your vows, or something one of you said that day, goes here.</p>
+    <div class="note" data-for="ch4-quote">Sample text · yours goes here</div>
+  </div>
+</section>
+
+<section class="spread film" id="film" data-run="The ceremony, on film">
+  <div class="pg l">
+    <div class="eyebrow" data-edit="film-eyebrow">The ceremony, on film</div>
+    <h2 class="head" data-edit="film-title">We are gathered here</h2>
+    <p class="deck" data-edit="film-deck">The whole ceremony in the council chamber, from the officiant’s first words to the kiss.</p>
+    <div class="eyebrow marks-h">In this film</div>
+    <ol class="marks">
+      <li data-seek="107.6" tabindex="0"><span class="tc"></span><span data-edit="film-m1">We are gathered here</span></li>
+      <li data-seek="205.6" tabindex="0"><span class="tc"></span><span data-edit="film-m2">Lior’s vows</span></li>
+      <li data-seek="229.2" tabindex="0"><span class="tc"></span><span data-edit="film-m3">The first ring</span></li>
+      <li data-seek="247.1" tabindex="0"><span class="tc"></span><span data-edit="film-m4">Matan’s vows</span></li>
+      <li data-seek="268.0" tabindex="0"><span class="tc"></span><span data-edit="film-m5">The second ring</span></li>
+      <li data-seek="279.0" tabindex="0"><span class="tc"></span><span data-edit="film-m6">In our own words</span></li>
+      <li data-seek="306.0" tabindex="0"><span class="tc"></span><span data-edit="film-m7">Husband and wife</span></li>
+    </ol>
+  </div>
+  <div class="pg r">
+    <figure class="screen">
+      <video controls playsinline preload="metadata"></video>
+      <div class="sub" hidden></div>
+    </figure>
+    <div class="langs" role="group" aria-label="Subtitles">
+      <span class="eyebrow">Subtitles</span>
+      <button type="button" data-lang="en" aria-pressed="true">English</button>
+      <button type="button" data-lang="he" lang="he" aria-pressed="false">עברית</button>
+      <button type="button" data-lang="off" aria-pressed="false">Off</button>
+    </div>
+  </div>
+</section>
+
+<template class="pics-src" data-run="The ceremony" data-keys="0E5A6406 0E5A6413 0E5A6418 0E5A6423 0E5A6427"></template>
+
+<section class="spread centerfold" id="ch5" data-run="Just married">
+  <div class="side l">
+    <div class="eyebrow" data-edit="ch5-eyebrow">Chapter five</div>
+    <h2 class="head" data-edit="ch5-title">Just<br>married</h2>
+    <div class="rule"></div>
+  </div>
+  <figure><img class="ph" data-k="0E5A6451" alt=""></figure>
+  <div class="side r">
+    <div class="when" data-time="0E5A6451"></div>
+    <p class="deck" data-edit="ch5-deck">The first kiss as a married couple, in the council chamber at City Hall.</p>
+  </div>
+</section>
+
+<template class="pics-src" data-run="Just married" data-keys="0E5A6455 A7305822 0E5A6465 0E5A6469 A7305829 A7305834 0E5A6476 A7305835 0E5A6479 0E5A6480 A7305839 0E5A6484"></template>
+
+<section class="spread op full" id="ch6" data-run="Into Central Square">
+  <figure class="sb dim"><img class="ph" data-k="0E5A6518" alt="" style="object-position:50% 55%"><figcaption class="cap on" data-cap="0E5A6518"></figcaption></figure>
+  <div class="over">
+    <div class="eyebrow" data-edit="ch6-eyebrow">Chapter six</div>
+    <h2 class="head" data-edit="ch6-title">Into Central<br>Square</h2>
+    <p class="deck" data-edit="ch6-deck">Out the big doors, across the rainbow crosswalk, and on toward Central Square.</p>
+  </div>
+  <figure class="inset"><img class="ph" data-k="0E5A6506" alt=""><figcaption class="cap" data-cap="0E5A6506"></figcaption></figure>
+</section>
+
+<template class="pics-src" data-run="Into Central Square" data-keys="0E5A6496 A7305850 0E5A6503 A7305855 0E5A6515 A7305865 0E5A6522 0E5A6527 0E5A6531 A7305874 A7305877 0E5A6536 A7305879 0E5A6537 A7305885 0E5A6546"></template>
+
+<section class="spread op bleed-r" id="ch7" data-run="At the diner">
+  <div class="pg l">
+    <figure class="grow first"><img class="ph" data-k="A7305889" alt="" style="object-position:45% 50%"><figcaption class="cap" data-cap="A7305889"></figcaption></figure>
+    <div class="eyebrow" data-edit="ch7-eyebrow">Chapter seven</div>
+    <h2 class="head" data-edit="ch7-title">At the diner</h2>
+    <p class="deck" data-edit="ch7-deck">A teal booth, big menus, and a lot of laughing.</p>
+  </div>
+  <figure class="pg r bleed"><img class="ph" data-k="0E5A6547" alt="" style="object-position:50% 45%"><figcaption class="cap on" data-cap="0E5A6547"></figcaption></figure>
+</section>
+
+<template class="pics-src" data-run="At the diner" data-keys="A7305887 0E5A6554 0E5A6556 0E5A6561 0E5A6565"></template>
+
+<section class="spread back" data-run="Last look">
+  <div class="pg l">
+    <div class="eyebrow" data-edit="back-eyebrow">Last look</div>
+    <div>
+      <p class="quote" data-edit="back-quote">Something you want to remember about the end of the day goes here.</p>
+      <div class="note" data-for="back-quote">Sample text · yours goes here</div>
+    </div>
+    <div class="end"><span data-edit="back-signoff">With love, <em>Lior &amp; Matan</em></span></div>
+  </div>
+  <figure class="pg r"><img class="ph" data-k="0E5A6573" alt=""><figcaption class="cap" data-cap="0E5A6573"></figcaption></figure>
+</section>
+
+<div class="edit-ui">
+  <button class="edit-toggle" type="button">Edit</button>
+  <div class="edit-bar" role="toolbar" aria-label="Editing">
+    <span class="msg">Click any text to change it. Point at a photo (tap on a phone) to hide it.</span>
+    <button class="tray-btn" type="button">Hidden photos (<b>0</b>)</button>
+    <button class="subs-btn" type="button">Subtitles</button>
+    <span class="status" aria-live="polite"></span>
+    <button class="done-btn" type="button">Done</button>
+  </div>
+  <div class="tray" hidden><p class="tray-empty">No hidden photos.</p><div class="tray-list"></div></div>
+  <button class="hide-btn" type="button" hidden>✕ Hide this photo</button>
+  <div class="subs-ed" hidden>
+    <div class="subs-head">
+      <b>Ceremony subtitles</b>
+      <button type="button" class="subs-close">Close</button>
+      <p>Type over any line, in English or Hebrew. Click a time to play that moment. Lines marked <span class="flag">Check</span> were hard to hear, so make sure the words are right.</p>
+    </div>
+    <div class="subs-list"></div>
+  </div>
+</div>
+
+<script src="assets/mag-layout.js"></script>
+<script>
+  const byKey = Object.fromEntries(MAG_PHOTOS.map(p => [p.key, p]));
+  const ORIGINAL_CAPTION = Object.fromEntries(MAG_PHOTOS.map(p => [p.key, p.caption]));
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const capHTML = p => `<b>${fmtTime(p.t)}</b><span class="ct" data-ck="${p.key}">${esc(p.caption)}</span>`;
+  const phone = () => matchMedia('(max-width: 820px)').matches;
+
+  // Lior's changes, saved by serve.py to assets/mag-edits.json:
+  // text = changed headings/paragraphs by data-edit id, captions = changed photo captions, removed = hidden photos,
+  // subs = changed ceremony subtitles ({cue id: {en, he}}).
+  let edits = { text: {}, captions: {}, removed: [], subs: {} };
+  // Editing only works on this computer (through serve.py). The published copy is read-only, and the
+  // "Sample text" placeholders that haven't been written yet are left out of it.
+  // (Add ?live to the address to preview the published look here.)
+  const LIVE = !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || new URLSearchParams(location.search).has('live');
+  if (LIVE) document.documentElement.classList.add('live');
+  let editing = false;
+
+  // Each chapter's photo pages draw from its <template>. A photo on an opening spread (not the cover or
+  // the centerfold) that gets hidden is replaced by the next photo of the same shape from its chapter.
+  const templates = [...document.querySelectorAll('template.pics-src')];
+  const slots = [...document.querySelectorAll('.spread img[data-k]')].filter(im => !im.closest('.cover, .centerfold')).map(im => {
+    let t = im.closest('.spread').nextElementSibling;
+    while (t && !t.matches('template.pics-src')) t = t.nextElementSibling;
+    return { im, orig: im.dataset.k, box: im.closest('figure') || im, tpl: t || templates[templates.length - 1] };
+  });
+
+  function render() {
+    const removed = new Set(edits.removed);
+    const pools = new Map(templates.map(t => [t, t.dataset.keys.split(' ').filter(k => !removed.has(k))]));
+    for (const s of slots) {
+      let key = s.orig;
+      if (removed.has(key)) {
+        const pool = pools.get(s.tpl), tall = p => p.h > p.w;
+        let i = pool.findIndex(k => tall(byKey[k]) === tall(byKey[s.orig]));
+        if (i < 0) i = 0;
+        key = pool.length ? pool.splice(i, 1)[0] : null;
+      }
+      s.box.hidden = !key;
+      if (key) { s.im.dataset.k = key; const c = s.box.querySelector('[data-cap]'); if (c) c.dataset.cap = key; }
+    }
+    buildPics(pools);
+  }
+
+  // Photo pages: the rest of each chapter, uncropped, in time order.
+  function fig(p, w, h) {
+    const size = w ? `style="width:${w.toFixed(1)}px"` : `style="flex:${(100 * p.w / p.h).toFixed(2)} 1 0"`;
+    const ih = h ? `style="height:${h.toFixed(1)}px"` : `style="aspect-ratio:${p.w} / ${p.h}"`;
+    return `<figure ${size}><img class="ph" data-k="${p.key}" loading="lazy" alt="" ${ih}><div class="cap">${capHTML(p)}</div></figure>`;
+  }
+  // One page of photos, as laid out by MagLayout.
+  function pageHTML(L, ps) {
+    const box = Object.fromEntries(L.boxes.map(b => [b.i, b]));
+    const inner = L.kind === 'rows'
+      ? L.groups.map(g => `<div class="prow">${g.map(i => fig(ps[i], box[i].w, box[i].h)).join('')}</div>`).join('')
+      : L.groups.map((g, k) => `<div class="pcol" style="width:${L.colWidths[k].toFixed(1)}px">${g.map(i => fig(ps[i], box[i].w, box[i].h)).join('')}</div>`).join('');
+    return `<div class="page ${L.kind}" style="width:${L.width.toFixed(1)}px">${inner}</div>`;
+  }
+  // Each chapter's photos go on facing pages, two pages to a spread. A chapter that can only fill one page
+  // gets the whole spread.
+  function buildPics(pools) {
+    document.querySelectorAll('.spread.gen').forEach(s => s.remove());
+    const u = document.querySelector('.spread.contents').getBoundingClientRect().height / 100;
+    MagLayout.config(2.2 * u, 2.9 * u);
+    const W = 62 * u, H = 83 * u;
+    for (const t of templates) {
+      const ps = pools.get(t).map(k => byKey[k]);
+      if (!ps.length) continue;
+      const as = ps.map(p => p.w / p.h);
+      const spreads = [];
+      if (phone()) {
+        spreads.push(`<div class="pg">${MagLayout.phoneRows(as).map(r => `<div class="prow">${r.map(i => fig(ps[i])).join('')}</div>`).join('')}</div>`);
+      } else {
+        const pages = MagLayout.paginate(as, W, H, true);
+        const slice = pg => ps.slice(pg.start, pg.start + pg.layout.boxes.length);
+        for (let i = 0; i < pages.length; i += 2) {
+          if (pages[i + 1]) {
+            spreads.push(`<div class="pg l">${pageHTML(pages[i].layout, slice(pages[i]))}</div><div class="pg r">${pageHTML(pages[i + 1].layout, slice(pages[i + 1]))}</div>`);
+          } else {
+            const sub = slice(pages[i]), L = MagLayout.bestLayout(sub.map(p => p.w / p.h), 136 * u, H);
+            spreads.push(`<div class="pg wide">${pageHTML(L, sub)}</div>`);
+          }
+        }
+      }
+      t.insertAdjacentHTML('beforebegin', spreads.map(inner =>
+        `<section class="spread pics gen" data-run="${esc(t.dataset.run)}">${inner}</section>`).join(''));
+    }
+    wire();
+  }
+
+  // Photos, captions, lightbox order, page numbers and the contents list.
+  function wire() {
+    const list = [];
+    document.querySelectorAll('img[data-k]').forEach(im => {
+      const p = byKey[im.dataset.k];
+      if (im.getAttribute('src') !== p.src) { im.src = p.src; im.width = p.w; im.height = p.h; }
+      im.alt = p.caption;
+      if (im.closest('[hidden]')) return;
+      const i = list.push(p) - 1;
+      im.onclick = () => editing ? pick(im) : openLightbox(list, i);
+    });
+    document.querySelectorAll('[data-cap]').forEach(el => el.innerHTML = capHTML(byKey[el.dataset.cap]));
+    document.querySelectorAll('[data-time]:not(.edited)').forEach(el => el.textContent = fmtTime(byKey[el.dataset.time].t));
+    document.querySelectorAll('.count').forEach(el => el.textContent = list.length);
+
+    // Page numbers: the cover is page 1, then every spread is an even page on the left and an odd one on the right.
+    const spreads = [...document.querySelectorAll('.spread')];
+    const num = n => String(n).padStart(2, '0');
+    const pageOf = el => num(spreads.indexOf(el) * 2);
+    spreads.forEach((s, i) => {
+      s.querySelectorAll(':scope > .folio').forEach(f => f.remove());
+      if (s.matches('.cover')) return;
+      s.insertAdjacentHTML('beforeend',
+        `<div class="folio l"><b>${num(2 * i)}</b><span>Lior &amp; Matan · The wedding issue</span></div>` +
+        `<div class="folio r"><span>${esc(s.dataset.run)}</span><b>${num(2 * i + 1)}</b></div>`);
+    });
+    document.querySelectorAll('.toc a, .thumbs a').forEach(a => a.querySelector('.n').textContent = pageOf(document.querySelector(a.getAttribute('href'))));
+    // The contents page shows each chapter's opening photo (and the film's poster).
+    document.querySelectorAll('.thumbs a').forEach(a => {
+      const sec = document.querySelector(a.getAttribute('href'));
+      const im = [...sec.querySelectorAll('img[data-k]')].find(x => !x.closest('[hidden]'));
+      const src = sec.id === 'film' ? CEREMONY.poster : im && byKey[im.dataset.k].src;
+      const img = a.querySelector('img');
+      if (src && img.getAttribute('src') !== src) img.src = src;
+    });
+    fitMast();
+    setEditable(editing);
+    updateTray();
+  }
+
+  // The cover's masthead runs the full width of the cover.
+  function fitMast() {
+    const h = document.querySelector('.cover .title');
+    h.style.fontSize = '';
+    const want = h.parentElement.clientWidth, have = h.offsetWidth;
+    if (have) h.style.fontSize = (parseFloat(getComputedStyle(h).fontSize) * want / have).toFixed(2) + 'px';
+  }
+  document.fonts?.ready.then(fitMast);
+
+  // A barcode for the cover, like on the newsstand.
+  (() => {
+    const svg = document.querySelector('.barcode svg');
+    const bars = '211312213111221331121221312113122112311221311213121131221132';
+    let x = 0, s = '';
+    [...bars].forEach((n, i) => { if (i % 2 === 0) s += `<rect x="${x}" y="0" width="${n}" height="40"/>`; x += +n; });
+    svg.setAttribute('viewBox', `0 0 ${x} 40`);
+    svg.innerHTML = s;
+  })();
+
+  function applyText() {
+    document.querySelectorAll('[data-edit]').forEach(el => {
+      const v = edits.text[el.dataset.edit];
+      if (v != null) { el.textContent = v; el.classList.add('edited'); }
+    });
+    // "Sample text" hints disappear once their text has been written.
+    document.querySelectorAll('.note[data-for]').forEach(n => {
+      const written = edits.text[n.dataset.for] != null;
+      n.hidden = written || LIVE;
+      if (LIVE && !written) document.querySelector(`[data-edit="${n.dataset.for}"]`).hidden = true;
+    });
+  }
+
+  // ---------- The ceremony film ----------
+  const film = document.querySelector('.film video'), subBox = document.querySelector('.film .sub');
+  const marks = [...document.querySelectorAll('.film .marks li')];
+  const mmss = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+  const subText = (c, lang) => edits.subs[c.id]?.[lang] ?? c[lang];
+  const tracks = {};
+  let subLang = 'en';
+  film.src = CEREMONY.src;
+  film.poster = CEREMONY.poster;
+
+  // Subtitles are text tracks: drawn over the video by the page, and by the player itself in full screen.
+  function buildTracks() {
+    for (const lang of ['en', 'he']) {
+      const t = film.addTextTrack('subtitles', lang === 'en' ? 'English' : 'עברית', lang);
+      t.mode = 'hidden';
+      for (const c of CEREMONY.cues) { const v = new VTTCue(c.s, c.e, subText(c, lang)); v.id = c.id; t.addCue(v); }
+      t.addEventListener('cuechange', showSub);
+      tracks[lang] = t;
+    }
+  }
+  function showSub() {
+    const cue = tracks[subLang]?.activeCues?.[0], text = cue ? cue.text : '';
+    subBox.hidden = !text;
+    subBox.dir = subLang === 'he' ? 'rtl' : 'ltr';
+    subBox.lang = subLang;
+    subBox.innerHTML = text ? `<span>${esc(text)}</span>` : '';
+  }
+  const fullScreen = () => document.fullscreenElement === film || document.webkitFullscreenElement === film || !!film.webkitDisplayingFullscreen;
+  function syncNative() {
+    const fs = fullScreen();
+    for (const [l, t] of Object.entries(tracks)) t.mode = fs && l === subLang ? 'showing' : 'hidden';
+  }
+  function setLang(l) {
+    subLang = l;
+    document.querySelectorAll('.film .langs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
+    syncNative();
+    showSub();
+  }
+  document.querySelectorAll('.film .langs button').forEach(b => b.onclick = () => setLang(b.dataset.lang));
+  document.addEventListener('fullscreenchange', syncNative);
+  document.addEventListener('webkitfullscreenchange', syncNative);
+  film.addEventListener('webkitbeginfullscreen', () => setTimeout(syncNative));
+  film.addEventListener('webkitendfullscreen', () => setTimeout(syncNative));
+  // The player's own captions menu picks the language too.
+  film.textTracks.addEventListener('change', () => {
+    const on = Object.entries(tracks).find(([, t]) => t.mode === 'showing');
+    if (fullScreen()) { if (on && on[0] !== subLang) { subLang = on[0]; setLang(subLang); } return; }
+    if (on) { on[1].mode = 'hidden'; setLang(on[0]); }
+  });
+
+  // "In this film": jump to a moment.
+  marks.forEach(li => {
+    li.querySelector('.tc').textContent = mmss(+li.dataset.seek);
+    const go = () => { if (editing) return; film.currentTime = +li.dataset.seek; film.play().catch(() => {}); };
+    li.addEventListener('click', go);
+    li.addEventListener('keydown', e => { if (!editing && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(); } });
+  });
+  film.addEventListener('timeupdate', () => {
+    const now = marks.filter(li => +li.dataset.seek <= film.currentTime + 0.25).pop();
+    marks.forEach(li => li.classList.toggle('now', li === now));
+  });
+
+  // ---------- Edit mode ----------
+  const ui = document.querySelector('.edit-ui');
+  const $ = sel => ui.querySelector(sel);
+  const hideBtn = $('.hide-btn'), tray = $('.tray');
+  let picked = null, saveTimer;
+
+  function setEditable(on) {
+    document.querySelectorAll('[data-edit], .ct').forEach(el => {
+      if (!on) return el.removeAttribute('contenteditable');
+      try { el.contentEditable = 'plaintext-only'; } catch { el.contentEditable = 'true'; }
+    });
+  }
+  function setEditing(on) {
+    editing = on;
+    document.body.classList.toggle('editing', on);
+    setEditable(on);
+    if (!on) { pick(null); tray.hidden = true; subsEd.hidden = true; document.activeElement?.blur?.(); }
+  }
+  function status(t) { $('.status').textContent = t; }
+  function queueSave() { status('Saving…'); clearTimeout(saveTimer); saveTimer = setTimeout(save, 600); }
+  async function save() {
+    try {
+      const r = await fetch('api/mag-edits', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(edits) });
+      if (!r.ok) throw new Error(r.status);
+      status('Saved');
+    } catch { status("Couldn't save. Is the album-ideas server running?"); }
+  }
+
+  // The typed text as written (innerText would apply the CSS capitals), with line breaks kept.
+  function plainText(el) {
+    let s = '';
+    el.childNodes.forEach(n => {
+      if (n.nodeType === 3) s += n.nodeValue;
+      else if (n.nodeName === 'BR') s += '\n';
+      else if (n.nodeType === 1) {
+        if (/^(DIV|P)$/.test(n.nodeName) && s && !s.endsWith('\n')) s += '\n';
+        s += plainText(n);
+      }
+    });
+    return s;
+  }
+
+  // Typing: text keeps its line breaks; captions stay one line.
+  document.addEventListener('input', e => {
+    if (!editing) return;
+    const sub = e.target.closest('[data-sub]');
+    if (sub) {
+      const id = sub.closest('.srow').dataset.id, lang = sub.dataset.sub;
+      const c = CEREMONY.cues.find(x => x.id === id), v = plainText(sub).replace(/\s+/g, ' ').trim();
+      const mine = edits.subs[id] || (edits.subs[id] = {});
+      if (v === c[lang]) delete mine[lang]; else mine[lang] = v;
+      if (!Object.keys(mine).length) delete edits.subs[id];
+      const cue = tracks[lang].cues.getCueById(id);
+      if (cue) cue.text = v;
+      showSub();
+      return queueSave();
+    }
+    const el = e.target.closest('[data-edit], .ct');
+    if (!el) return;
+    if (el.matches('.ct')) {
+      const k = el.dataset.ck, v = plainText(el).replace(/\s+/g, ' ').trim();
+      byKey[k].caption = v;
+      if (v === ORIGINAL_CAPTION[k]) delete edits.captions[k]; else edits.captions[k] = v;
+    } else {
+      edits.text[el.dataset.edit] = plainText(el).replace(/[ \t]*\n[ \t]*/g, '\n').replace(/\n+$/, '');
+      el.classList.add('edited');
+      document.querySelectorAll(`.note[data-for="${el.dataset.edit}"]`).forEach(n => n.hidden = true);
+    }
+    queueSave();
+  });
+  document.addEventListener('keydown', e => {
+    if (editing && e.key === 'Enter' && e.target.closest?.('.ct, .eyebrow, .toc .t, .issue, .cl, .cline, [data-sub], .marks [data-edit]')) { e.preventDefault(); e.target.blur(); }
+  });
+  // While editing, the cover lines and the contents are text to type in, not links.
+  document.addEventListener('click', e => { if (editing && e.target.closest('.toc a, .cl, .thumbs a')) e.preventDefault(); }, true);
+
+  // Hiding photos: point at (or tap) a photo, then press the button that appears on it.
+  function pick(im) {
+    if (im && im.closest('.cover, .centerfold')) im = null;  // the cover and the first kiss always stay
+    picked = im;
+    document.querySelectorAll('img.picked').forEach(x => x.classList.remove('picked'));
+    if (!im) { hideBtn.hidden = true; return; }
+    im.classList.add('picked');
+    hideBtn.hidden = false;
+    placeHideBtn();
+  }
+  function placeHideBtn() {
+    if (!picked || hideBtn.hidden) return;
+    const r = picked.getBoundingClientRect();
+    if (r.bottom < 40 || r.top > innerHeight - 40) { hideBtn.style.visibility = 'hidden'; return; }
+    hideBtn.style.visibility = '';
+    hideBtn.style.top = Math.max(r.top + 10, 58) + 'px';
+    hideBtn.style.left = Math.max(r.right - hideBtn.offsetWidth - 10, r.left + 10) + 'px';
+  }
+  document.addEventListener('mouseover', e => {
+    if (!editing || phone()) return;
+    const im = e.target.closest('img[data-k]');
+    if (im && !im.closest('.cover, .centerfold') && im !== picked) pick(im);
+  });
+  addEventListener('scroll', () => requestAnimationFrame(placeHideBtn), { passive: true });
+  hideBtn.onclick = () => {
+    if (!picked) return;
+    edits.removed.push(picked.dataset.k);
+    pick(null);
+    render();
+    queueSave();
+  };
+
+  function updateTray() {
+    $('.tray-btn b').textContent = edits.removed.length;
+    $('.tray-empty').hidden = edits.removed.length > 0;
+    $('.tray-list').innerHTML = edits.removed.map(k => byKey[k]).filter(Boolean).map(p =>
+      `<figure><img src="${p.src}" alt="" loading="lazy"><figcaption>${fmtTime(p.t)} · ${esc(p.caption)}</figcaption><button type="button" data-back="${p.key}">Put back</button></figure>`).join('');
+  }
+  tray.addEventListener('click', e => {
+    const k = e.target.dataset?.back;
+    if (!k) return;
+    edits.removed = edits.removed.filter(x => x !== k);
+    render();
+    queueSave();
+  });
+  $('.tray-btn').onclick = () => { tray.hidden = !tray.hidden; subsEd.hidden = true; };
+
+  // Subtitle editor: every line of the film, English above Hebrew.
+  const subsEd = $('.subs-ed');
+  function buildSubsEditor() {
+    $('.subs-list').innerHTML = CEREMONY.cues.map(c => `<div class="srow${c.check ? ' check' : ''}" data-id="${c.id}">
+      <button type="button" class="tc" data-at="${c.s}">${mmss(c.s)}</button>
+      <div class="txt"><div data-sub="en" lang="en">${esc(subText(c, 'en'))}</div><div data-sub="he" lang="he" dir="rtl">${esc(subText(c, 'he'))}</div></div>
+      ${c.check ? '<span class="flag">Check</span>' : ''}</div>`).join('');
+    $('.subs-list').querySelectorAll('[data-sub]').forEach(el => { try { el.contentEditable = 'plaintext-only'; } catch { el.contentEditable = 'true'; } });
+  }
+  $('.subs-btn').onclick = () => { if (subsEd.hidden) buildSubsEditor(); subsEd.hidden = !subsEd.hidden; tray.hidden = true; };
+  $('.subs-close').onclick = () => { subsEd.hidden = true; };
+  subsEd.addEventListener('click', e => {
+    const at = e.target.closest('[data-at]');
+    if (!at) return;
+    document.getElementById('film').scrollIntoView({ behavior: 'smooth' });
+    film.currentTime = +at.dataset.at;
+    film.play().catch(() => {});
+  });
+  $('.edit-toggle').onclick = () => setEditing(true);
+  $('.done-btn').onclick = () => setEditing(false);
+
+  // ---------- Start ----------
+  (async () => {
+    try {
+      const r = await fetch('assets/mag-edits.json', { cache: 'no-store' });
+      if (r.ok) Object.assign(edits, await r.json());
+    } catch {}
+    edits.subs ||= {};
+    if (LIVE) ui.hidden = true;
+    buildTracks();
+    showSub();
+    for (const [k, v] of Object.entries(edits.captions)) if (byKey[k]) byKey[k].caption = v;
+    applyText();
+    render();
+  })();
+  let lastKey = phone() ? 'phone' : innerWidth + 'x' + innerHeight, timer;
+  addEventListener('resize', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { const k = phone() ? 'phone' : innerWidth + 'x' + innerHeight; if (k !== lastKey) { lastKey = k; render(); } }, 200);
+  });
+</script>
+</body>
+</html>
