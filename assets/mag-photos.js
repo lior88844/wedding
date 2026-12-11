@@ -685,7 +685,7 @@ window.MAG_PHOTOS = [
 },
 {
 "key": "WA01",
-"src": "photos/mag/WA01.jpg",
+"src": "photos/mag/WA01-rot.jpg",
 "w": 1600,
 "h": 900,
 "t": null,
@@ -693,7 +693,7 @@ window.MAG_PHOTOS = [
 },
 {
 "key": "WA02",
-"src": "photos/mag/WA02.jpg",
+"src": "photos/mag/WA02-rot.jpg",
 "w": 1600,
 "h": 900,
 "t": null,
