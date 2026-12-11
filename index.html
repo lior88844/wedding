@@ -281,18 +281,20 @@
     .edit-bar .msg { width: 100%; text-align: center; }
   }
 
-  /* Scroll animations: text and photos rise gently into place as they come into view, big bleed photos
-     fade in once loaded, gold rules draw across. Never while editing. */
+  /* Scroll animations: text rises gently into place as it comes into view and gold rules draw across
+     (photos don't animate in: Lior didn't like that). Never while editing. */
   :root { --rv-ease: cubic-bezier(.16, 1, .3, 1); }
-  .rv-on body:not(.editing) .spread :where(.eyebrow:not(.langs .eyebrow), .head, .over h2, .deck, .body, .quote, .note, .when, .marks li, .langs, .end, .toc li, .issue, h1, figure, .rule),
-  .rv-on body:not(.editing) :where(.spread > .ph, .spread > .shade, .half .left > .ph) {
+  .rv-on body:not(.editing) .spread :where(.eyebrow:not(.langs .eyebrow), .head, .over h2, .deck, .body, .quote, .note, .when, .marks li, .langs, .end, .toc li, .issue, h1, .rule) {
     transition: opacity .9s var(--rv-ease) var(--rv-d, 0s), translate 1.1s var(--rv-ease) var(--rv-d, 0s), scale 1.2s var(--rv-ease) var(--rv-d, 0s);
   }
-  .rv-on body:not(.editing) .spread :where(.eyebrow:not(.langs .eyebrow), .head, .over h2, .deck, .body, .quote, .note, .when, .marks li, .langs, .end, .toc li, .issue, h1, figure):not(.in) { opacity: 0 !important; translate: 0 18px; }  /* !important: two labels set opacity inline */
-  .rv-on body:not(.editing) .spread figure:not(.in) { translate: 0 30px; }
-  .rv-on body:not(.editing) :where(.spread > .ph, .spread > .shade, .half .left > .ph):not(.in) { opacity: 0; }
+  .rv-on body:not(.editing) .spread :where(.eyebrow:not(.langs .eyebrow), .head, .over h2, .deck, .body, .quote, .note, .when, .marks li, .langs, .end, .toc li, .issue, h1):not(.in) { opacity: 0 !important; translate: 0 18px; }  /* !important: two labels set opacity inline */
   .rv-on body:not(.editing) .spread .rule:not(.in) { scale: 0 1; }
-  .rv-on body:not(.editing) :where(.spread > .ph, .spread > .shade, .half .left > .ph) { transition-duration: 1.4s; }
+
+  /* Parallax (laptop): a photo alone on its page drifts slower than the page as it scrolls in and out;
+     the script sets its translate. The framed cover photo slides inside its white frame instead. */
+  @media (min-width: 821px) {
+    .px-on .cover { clip-path: inset(22px); }
+  }
 </style>
 </head>
 <body>
@@ -588,6 +590,7 @@
     setEditable(editing);
     updateTray();
     observeReveals();
+    findParallax();
   }
 
   // Clips (the diner toast): play muted and looping while on screen; the button or a click turns the sound on.
@@ -610,9 +613,9 @@
     clipSeen.observe(v);
   }
 
-  // Scroll animations: each part is revealed (class "in") as it comes into view, a little after the one
-  // above it; a photo waits until its image has loaded, then fades up. CSS: "Scroll animations" above.
-  const RV = '.spread :where(.eyebrow:not(.langs .eyebrow), .head, .over h2, .deck, .body, .quote, .note, .when, .marks li, .langs, .end, .toc li, .issue, h1, figure, .rule), .spread > .ph, .spread > .shade, .half .left > .ph';
+  // Scroll animations: each piece of text is revealed (class "in") as it comes into view, a little after
+  // the one above it. CSS: "Scroll animations" above.
+  const RV = '.spread :where(.eyebrow:not(.langs .eyebrow), .head, .over h2, .deck, .body, .quote, .note, .when, .marks li, .langs, .end, .toc li, .issue, h1, .rule)';
   const rvSeen = document.documentElement.classList.contains('rv-on') && new IntersectionObserver(es => {
     const show = es.filter(e => e.isIntersecting).map(e => e.target);
     show.sort((a, b) => { const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(); return ra.top - rb.top || ra.left - rb.left; });
@@ -620,13 +623,7 @@
       rvSeen.unobserve(el);
       el.style.setProperty('--rv-d', (Math.min(i, 8) * 0.07).toFixed(2) + 's');
       if (el.matches('.rule')) el.style.transformOrigin = parseFloat(getComputedStyle(el).marginLeft) > 0 ? 'right' : 'left';
-      const img = el.matches('img') ? el : el.querySelector('img');
-      if (!img || (img.complete && img.naturalWidth)) return el.classList.add('in');
-      let done = false;
-      const go = () => { if (!done) { done = true; el.classList.add('in'); } };
-      img.addEventListener('load', go, { once: true });
-      img.addEventListener('error', go, { once: true });
-      setTimeout(go, 1500);
+      el.classList.add('in');
     });
   });
   function observeReveals() {
@@ -635,6 +632,41 @@
     document.documentElement.classList.add('rv-ready');
   }
   observeReveals();
+
+  // Parallax (laptop only, not while editing, not with reduced motion): a photo that is alone on its page
+  // moves a little slower than the page as the page scrolls in and out. With the page filling the screen it
+  // sits exactly where the layout puts it. A photo in a figure moves with its caption; the framed cover photo
+  // slides inside its frame and grows just enough that the frame never shows a gap (CSS clips the rest).
+  const PX = 0.18;
+  const pxOK = matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  let pxItems = [], pxQueued = false;
+  function findParallax() {
+    pxItems.forEach(it => { it.el.style.translate = it.el.style.scale = it.el.style.transformOrigin = ''; });
+    pxItems = [];
+    if (pxOK) document.querySelectorAll('.spread').forEach(s => {
+      const phs = s.querySelectorAll('.ph');
+      if (phs.length !== 1) return;
+      const fig = phs[0].closest('figure');
+      pxItems.push({ s, el: fig || phs[0], framed: !fig });
+    });
+    document.documentElement.classList.toggle('px-on', pxItems.length > 0);
+    pxTick();
+  }
+  function pxTick() {
+    pxQueued = false;
+    const off = editing || phone(), vh = innerHeight;
+    for (const { s, el, framed } of pxItems) {
+      const top = s.getBoundingClientRect().top;
+      if (!off && (top > vh || top < -s.offsetHeight)) continue;   // off screen: leave it
+      const t = off ? 0 : -PX * Math.max(-vh, Math.min(vh, top));
+      el.style.translate = t ? `0 ${t.toFixed(1)}px` : '';
+      if (framed) {
+        el.style.transformOrigin = t > 0 ? '50% 100%' : '50% 0';
+        el.style.scale = t ? (1 + Math.abs(t) / el.offsetHeight).toFixed(4) : '';
+      }
+    }
+  }
+  addEventListener('scroll', () => { if (!pxQueued) { pxQueued = true; requestAnimationFrame(pxTick); } }, { passive: true });
 
   function applyText() {
     document.querySelectorAll('[data-edit]').forEach(el => {
@@ -728,6 +760,7 @@
     document.body.classList.toggle('editing', on);
     setEditable(on);
     if (!on) { pick(null); tray.hidden = true; subsEd.hidden = true; document.activeElement?.blur?.(); }
+    pxTick();
   }
   function status(t) { $('.status').textContent = t; }
   function queueSave() { status('Saving…'); clearTimeout(saveTimer); saveTimer = setTimeout(save, 600); }
