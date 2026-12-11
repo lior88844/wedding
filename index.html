@@ -15,10 +15,10 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="claude:search" content="A wedding photo album laid out like a bridal magazine: a cover with a contents list, chapters of photographs in time order, and a ceremony film with English and Hebrew subtitles. Click any photo to see it large. Also called a wedding album, photo magazine or wedding website.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500&display=swap">
-<link rel="stylesheet" href="assets/base.css">
-<script src="assets/mag-photos.js"></script>
-<script src="assets/ceremony.js"></script>
-<script src="assets/nav.js"></script>
+<link rel="stylesheet" href="assets/base.css?v=4538c641">
+<script src="assets/mag-photos.js?v=9246eed8"></script>
+<script src="assets/ceremony.js?v=0b8ed4a1"></script>
+<script src="assets/nav.js?v=1d9cc8df"></script>
 <style>
   html { scroll-snap-type: y mandatory; }
   body { background: #fff; }
@@ -464,7 +464,7 @@
   </div>
 </div>
 
-<script src="assets/mag-layout.js"></script>
+<script src="assets/mag-layout.js?v=87451a5a"></script>
 <script>
   const byKey = Object.fromEntries(MAG_PHOTOS.map(p => [p.key, p]));
   const ORIGINAL_CAPTION = Object.fromEntries(MAG_PHOTOS.map(p => [p.key, p.caption]));
@@ -494,7 +494,8 @@
 
   function render() {
     const removed = new Set(edits.removed);
-    const pools = new Map(templates.map(t => [t, t.dataset.keys.split(' ').filter(k => !removed.has(k))]));
+    // (a key the photo list doesn't know, say from a stale cached copy, is skipped rather than breaking the page)
+    const pools = new Map(templates.map(t => [t, t.dataset.keys.split(' ').filter(k => byKey[k] && !removed.has(k))]));
     for (const s of slots) {
       let key = s.orig;
       if (removed.has(key)) {
@@ -549,6 +550,7 @@
     const list = [];
     document.querySelectorAll('img[data-k]').forEach(im => {
       const p = byKey[im.dataset.k];
+      if (!p) return;
       if (im.getAttribute('src') !== p.src) { im.src = p.src; im.width = p.w; im.height = p.h; }
       im.alt = p.caption;
       if (im.closest('[hidden]')) return;
