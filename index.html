@@ -668,6 +668,35 @@
   }
   addEventListener('scroll', () => { if (!pxQueued) { pxQueued = true; requestAnimationFrame(pxTick); } }, { passive: true });
 
+  // Keyboard (laptop layout, where each page fills the screen): ↓, Page Down and Space go to the next page,
+  // ↑, Page Up and Shift+Space to the previous one. The page does this itself so it works the same in every
+  // browser. Quick repeated presses count from the page already on its way, so none are lost.
+  let kbAt = -1, kbTime = 0;
+  addEventListener('keydown', e => {
+    const dir = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1, ' ': e.shiftKey ? -1 : 1 }[e.key];
+    if (!dir || editing || phone() || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+    const t = e.target;
+    if (t.closest?.('input, textarea, select, video, audio, [contenteditable="true"]')) return;
+    if (e.key === ' ' && t.closest?.('a, button, [tabindex]')) return;   // Space presses a focused button
+    if (document.querySelector('.lb.open')) return;
+    const spreads = [...document.querySelectorAll('.spread')];
+    let to;
+    if (kbAt >= 0 && performance.now() - kbTime < 900) to = kbAt + dir;
+    else {
+      const tops = spreads.map(s => s.getBoundingClientRect().top);
+      const cur = tops.findLastIndex(y => y <= 1);
+      if (dir > 0) {
+        // a page taller than the window (a very short window): let the browser scroll through it first
+        if (cur >= 0 && tops[cur] + spreads[cur].offsetHeight > innerHeight + 1) return;
+        to = tops.findIndex(y => y > 1);
+      } else to = tops.findLastIndex(y => y < -1);
+    }
+    if (to < 0 || to >= spreads.length) return;
+    e.preventDefault();
+    kbAt = to; kbTime = performance.now();
+    scrollTo({ top: spreads[to].getBoundingClientRect().top + scrollY, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+
   function applyText() {
     document.querySelectorAll('[data-edit]').forEach(el => {
       const v = edits.text[el.dataset.edit];
